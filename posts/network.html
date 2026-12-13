@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Would you alert on a 14.7× reply? · Security Notes</title><link rel="stylesheet" href="../style.css">
+<header><a href="../index.html">Security Notes</a><a href="../index.html#notes">All posts</a></header>
+<main><article class="post"><div class="meta">Study 05 / Network</div><h1>Would you alert on a 14.7× reply?</h1><p><strong>One DNS exchange ties together five lessons about evidence.</strong></p>
+<p>A generated DNS question occupies 28 bytes. Its reply occupies 412. Scapy and tcpdump agree when counting UDP payloads. The ratio crosses the example alert threshold of ten, yet the entire capture consists of a single invented exchange written straight to disk.</p><p>An analyst would want to know how often this happened, how much traffic arrived and whether many replies converged on one destination. The same discipline applies to a separate in-memory TLS 1.3 exchange. Both peers completed the handshake using a locally trusted certificate. The server still needs to decide which records the client may read.</p><h2>What to check next</h2><p>Across these five studies, the most useful test was often the comparison case. A changed message challenged the signature. A legitimate read challenged the access policy. Eight bytes challenged the boundary check. A real file gave context to a string. What comparison would help you decide whether to investigate this DNS reply?</p>
+<p><a href="https://www.rfc-editor.org/rfc/rfc8446">TLS 1.3 specification</a></p>
+<hr><p>Based on assistant-run offline experiments using local test data. No external challenge completion is claimed.</p>
+</article></main></html>

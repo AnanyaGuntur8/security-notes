@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ninth byte · Security Notes</title><link rel="stylesheet" href="../style.css">
+<header><a href="../index.html">Security Notes</a><a href="../index.html#notes">All posts</a></header>
+<main><article class="post"><div class="meta">Study 03 / Memory</div><h1>The ninth byte</h1><p><strong>A tiny experiment explains why the last valid input belongs in a test suite.</strong></p>
+<p>A model reserves eight bytes for a message and places the word GUARD!!! immediately after it. In the unchecked example, twelve bytes of input turn the marker into AAAAD!!!. The surrounding Python array still has room. The error is in the smaller boundary the program promised to respect.</p><p>A second run tried seven, eight and nine bytes with the length check in place. Seven left one slot free. Eight filled the region. Nine left it completely untouched. The marker survived all three tests.</p><h2>What to check next</h2><p>Checking only the marker would miss a function that silently drops every message. The bytes before the marker show whether valid input actually arrived. The exercise models a layout in Python and says nothing about the stack protections on this computer.</p>
+<p><a href="https://cwe.mitre.org/data/definitions/787.html">Out-of-bounds writes</a></p>
+<hr><p>Based on assistant-run offline experiments using local test data. No external challenge completion is claimed.</p>
+</article></main></html>
