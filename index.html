@@ -4,22 +4,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Notes from a computer security course, with small experiments you can run in your browser.">
 <title>Security Notes</title>
-<link rel="icon" href="computer.svg"><link rel="stylesheet" href="style.css">
-<header><a class="brand" href="index.html">CS 419</a><nav aria-label="Main"><a href="index.html" aria-current="page">Notes</a><a href="experiments.html">Labs &amp; reports</a><a href="experiments.html#downloads">Files</a></nav></header>
+<link rel="stylesheet" href="style.css">
+<header><a class="brand" href="index.html">CS 419</a><nav aria-label="Main"><a href="index.html" aria-current="page">Notes</a><a href="experiments.html">Labs &amp; reports</a><a href="experiments.html#downloads">Downloads</a></nav></header>
 <main id="notes">
   <div class="masthead">
-    <div><h1>Security Notes</h1>
-    <p>Computer security, Fall 2026. Short notes from the course and a few experiments you can try in your browser.</p></div>
-    <img src="computer.svg" width="152" height="112" alt="">
+    <h1>Security <em>Notes</em></h1>
+    <p>Six notes on computer security, with short experiments and the lab reports behind them.</p>
   </div>
   <section class="entries" aria-label="Course notes">
-    <article><time datetime="2026-12-12">Dec 12</time><div><h2><a href="posts/network.html">One DNS reply, two different ratios</a></h2><p>Counting the headers brings the ratio down from 14.71× to 7.86×.</p></div></article>
-    <article><time datetime="2026-12-12">Dec 12</time><div><h2><a href="posts/triage.html">A domain name in a file</a></h2><p>The string example.invalid came from a file that can’t make a network request.</p></div></article>
-    <article><time datetime="2026-12-12">Dec 12</time><div><h2><a href="posts/memory.html">The ninth byte</a></h2><p>Eight bytes fit. What should happen to the first eight when a ninth arrives?</p></div></article>
-    <article><time datetime="2026-12-12">Dec 12</time><div><h2><a href="posts/access.html">Why a login test needs a successful read</a></h2><p>A grade portal could pass ten of these twelve checks by locking everyone out.</p></div></article>
-    <article><time datetime="2026-12-12">Dec 12</time><div><h2><a href="posts/cryptography.html">What ECB gives away</a></h2><p>The same 16 bytes appear four times. You can tell even after encryption.</p></div></article>
-    <article><time datetime="2026-11-24">Nov 24</time><div><h2><a href="posts/linux-command-line.html">Starting with the Linux command line</a></h2><p>A short practice session on SSH, hidden files, and filenames with spaces.</p></div></article>
+    <article><span>Networking</span><div><h2><a href="posts/network.html">One DNS reply, two different ratios</a></h2><p>Counting the headers brings the ratio down from 14.71× to 7.86×.</p></div><a class="lab" href="experiments.html#network" aria-label="Networking lab">Lab</a></article>
+    <article><span>File analysis</span><div><h2><a href="posts/triage.html">A domain name in a file</a></h2><p>A file can contain example.invalid without ever making a request.</p></div><a class="lab" href="experiments.html#triage" aria-label="File analysis lab">Lab</a></article>
+    <article><span>Memory</span><div><h2><a href="posts/memory.html">The ninth byte</a></h2><p>What happens when nine bytes arrive for an eight-byte buffer?</p></div><a class="lab" href="experiments.html#memory" aria-label="Memory lab">Lab</a></article>
+    <article><span>Access control</span><div><h2><a href="posts/access.html">Why a login test needs a successful read</a></h2><p>A grade portal could pass ten of these twelve checks by locking everyone out.</p></div><a class="lab" href="experiments.html#access" aria-label="Access control lab">Lab</a></article>
+    <article><span>Cryptography</span><div><h2><a href="posts/cryptography.html">What ECB gives away</a></h2><p>The same 16 bytes appear four times. You can tell even after encryption.</p></div><a class="lab" href="experiments.html#cryptography" aria-label="Cryptography lab">Lab</a></article>
+    <article><span>Linux</span><div><h2><a href="posts/linux-command-line.html">Starting with the Linux command line</a></h2><p>A short practice session on SSH, hidden files, and filenames with spaces.</p></div></article>
   </section>
 </main>
-<footer>CS 419 &nbsp;·&nbsp; Fall 2026 <a href="experiments.zip" download>Lab files (.zip)</a></footer>
+<footer>Computer Security <a href="experiments.zip" download>Lab files (.zip)</a></footer>
 </html>

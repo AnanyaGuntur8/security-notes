@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cryptography &amp; PKI · Security Notes</title><link rel="icon" href="../computer.svg"><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">Security Notes</a><nav aria-label="Main"><a href="../index.html">Notes</a><a href="../experiments.html" aria-current="page">Labs &amp; reports</a><a href="../experiments.html#downloads">Files</a></nav></header><main class="report"><div class="meta">Lab report 1</div><h1>Cryptography &amp; PKI</h1><nav class="links"><a href="../experiments.html#cryptography">Try the experiment</a><a href="../writeups/project-1.pdf">Download PDF</a></nav>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cryptography &amp; PKI · Security Notes</title><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">Security Notes</a><nav aria-label="Main"><a href="../index.html">Notes</a><a href="../experiments.html" aria-current="page">Labs &amp; reports</a><a href="../experiments.html#downloads">Downloads</a></nav></header><main class="report"><div class="meta">Lab report 1</div><h1>Cryptography &amp; PKI</h1><nav class="links"><a href="../experiments.html#cryptography">Try the experiment</a><a href="../writeups/project-1.pdf">Download PDF</a></nav>
 <p>The message in this experiment is 64 bytes long. It consists of four copies of REPEATED BLOCK!!, including the space and both exclamation marks. Each copy fills one AES block.</p>
 <h2>The repeated block</h2>
 <p>With AES-ECB, the four ciphertext blocks had just one distinct value. An observer could tell where the message repeated. The result depends on alignment, so a lack of duplicates would be weak evidence for ruling out ECB (CWE-327).</p>
@@ -9,7 +9,7 @@
 <h2>Who signed the release?</h2>
 <p>The Ed25519 test used a temporary key to sign “release 1”. Verification succeeded for the original and failed for “release 2”. The test supplied the correct public key directly. A recipient getting that key from a certificate would also have to check the issuing chain, identity, validity period and intended use.</p>
 <h2>Ledger Connect Kit</h2>
-<p>Ledger’s <a href="https://www.ledger.com/blog/security-incident-report">December 2023 incident report</a> describes how a former employee retained npm access after leaving. A compromised account then allowed a malicious package release. For a wallet user, the interface explaining a transaction is part of the decision to sign it. For a release team, checking who can publish to the external registry belongs on the same offboarding list as disabling internal accounts.</p>
+<p>Ledger’s <a href="https://www.ledger.com/blog/security-incident-report">incident report</a> describes how a former employee retained npm access after leaving. A compromised account then allowed a malicious package release. For a wallet user, the interface explaining a transaction is part of the decision to sign it. For a release team, checking who can publish to the external registry belongs on the same offboarding list as disabling internal accounts.</p>
 <h2>Lab files</h2>
 <p>An AI assistant ran these tests offline. The results cover the local examples only. See the <a href="../evidence/extended.json">extended results</a> and <a href="https://ananyaguntur8.github.io/security-notes/posts/cryptography.html">blog post</a>.</p>
 <h2>Reproducible code and recorded output</h2>
@@ -43,4 +43,4 @@
 <li><a href="https://cwe.mitre.org/data/definitions/327.html">https://cwe.mitre.org/data/definitions/327.html</a></li>
 <li><a href="https://cwe.mitre.org/data/definitions/326.html">https://cwe.mitre.org/data/definitions/326.html</a></li>
 </ul></main>
-<footer>CS 419 &nbsp;·&nbsp; Fall 2026 <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>
+<footer>Computer Security <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>
