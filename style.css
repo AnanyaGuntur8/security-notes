@@ -118,3 +118,10 @@ output { flex-basis: 100%; padding-top: .55rem; color: var(--blue); }
   .masthead h1 { font-size: clamp(2.15rem, 11vw, 2.75rem); }
   .entries article { padding: 1rem 0 1.1rem; }
 }
+
+.report .scroll { overflow-x:auto; margin:1.25rem 0; }
+.report table { border-collapse:collapse; width:100%; font: .86rem/1.45 system-ui,sans-serif; }
+.report th, .report td { padding:.6em; text-align:left; vertical-align:top; border-bottom:1px solid var(--rule); }
+.report th, .report tbody tr:nth-child(even) { background:var(--wash); }
+.report td a { white-space:nowrap; }
+.report details > a { display:block; padding:.2em 0; }
