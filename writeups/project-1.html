@@ -1,17 +1,69 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cryptography and signatures · Security Notes</title><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header><main class="report"><div class="meta">Lab report 1</div><h1>Cryptography and signatures</h1><nav class="links"><a href="../experiments.html#cryptography">Try the experiment</a><a href="../writeups/project-1.pdf">Download PDF</a></nav>
-<p>I wanted to see whether you could tell that a message repeated without actually decrypting it. The message was REPEATED BLOCK!! including the space and both exclamation points. This comes out to 16 bytes, which is the size of one AES block.</p>
-<p>The script repeated the message 4 times and encrypted all 64 bytes using AES in ECB mode. To check the result I can split the encrypted message back into 4 blocks and count how many are different. All 4 blocks matched, which means there was only 1 unique block.</p>
-<h2>Changing one bit</h2>
-<p>The script encrypted the same message using AES-GCM and changed one bit in the first byte. The authentication tag stayed the same. When the script tried to decrypt the modified message it got an InvalidTag error.</p>
-<p>For the signature experiment the script signed “release 1” using Ed25519. The signature verified for “release 1”. When just the 1 was changed to a 2, the same signature failed to verify.</p>
-<h2>RSA, hashing and XOR</h2>
-<p>For the RSA example the two primes were 61 and 53. Multiplying them gave 3,233. With a public exponent of 17, encrypting 42 gave 2,557 and decrypting it gave 42 again. The script already had both primes, so this only shows how the calculation works.</p>
-<p>Changing the last character of “lab message” changed 123 out of 256 bits in the SHA-256 hash. For the XOR test, applying the same mask twice gave back the original bytes.</p>
-<h2>What the results mean</h2>
-<p>From the first test I could tell which encrypted blocks matched. I still wouldn’t know what any of them said just from seeing the repeated blocks. With ECB the same input block and key give the same output each time. For GCM the change caused verification to fail. The fixed key and nonce in this example are for testing only. GCM needs a unique nonce each time the same key is used.</p>
-<p>One more thing I wanted to account for was who can publish a release. In <a href="https://www.ledger.com/blog/security-incident-report">Ledger’s incident report</a>, a former employee still had access to npm. That account was used to publish a malicious package. Checking the signature tells me whether the message matches what was signed. I would still need to know who controls the signing key and who has permission to publish.</p>
-<p>The results are saved in <a href="../evidence/lab-1.json">lab-1.json</a> and <a href="../evidence/extended.json">extended.json</a>. An AI assistant ran the Python examples offline.</p>
-<h2>Reproducible code and recorded output</h2>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cryptography and Public Key Infrastructure · Security Notes</title><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header><main class="report"><div class="meta">Lab report 1</div><h1>Cryptography and Public Key Infrastructure</h1><nav class="links"><a href="project-1.pdf">PDF with screenshots</a><a href="#proof">Screenshots</a><a href="../experiments.html#cryptography">Try experiment</a></nav><details><summary>Jump to a section</summary><ol><li><a href="#section-1">What can someone learn from ciphertext?</a></li><li><a href="#section-2">From characters to bytes</a></li><li><a href="#section-3">What AES reveals and what GCM checks</a></li><li><a href="#section-4">From modular arithmetic to trust</a></li><li><a href="#section-5">Defender analysis and reflection</a></li><li><a href="#section-6">Sources and reproducibility</a></li><li><a href="#section-7">Appendix A. CryptoHack progress and lab results</a></li><li><a href="#section-8">Reproducible code and recorded output</a></li></ol></details>
+<p><strong>Ananya Guntur</strong> · Rutgers University · Fall 2026</p>
+<p>Computer Security (01:198:419) · Professor Paul Krzyzanowski · Honors Contract, Report 1</p>
+<h2 id="section-1">1. What can someone learn from ciphertext?</h2>
+<p>I started with a question I could test without knowing how to decrypt a message. If the same sentence appears four times, can someone looking at the encrypted bytes tell that it repeats? In the first experiment, all four encrypted blocks matched. An observer could count the repetitions even though the words were hidden.</p>
+<p>That result led me to a second question. If someone changes one bit of an encrypted message, how does the recipient know? I used the same message for both experiments so I could focus on what each encryption mode actually guarantees. I also looked at what a signature can tell me about a software release and how I would decide whose key to trust.</p>
+<h3>Scope and method</h3>
+<p>I used CryptoHack’s challenge pages to document progress and local Python examples to examine the underlying operations. The screenshots show the state of the challenge lists when captured. The experiments use synthetic messages, and an AI assistant ran the code offline and helped prepare this report.</p>
+<p><a id="proof" href="../evidence/cryptohack-intro.png"><img style="width:100%;height:auto" alt="CryptoHack introduction with a gold star beside Network Attacks" src="../evidence/cryptohack-intro.png" /></a></p>
+<p><em>Figure 1. CryptoHack introduction, December 12, 2026. Network Attacks has a gold star. Finding Flags and Great Snakes still have outline stars in this capture.</em></p>
+<p>The introductory list also shows why I kept the screenshots separate from the experiment results. A star records progress, but it cannot explain how a message was processed. For that, I needed inputs and outputs I could compare.</p>
+<hr />
+<h2 id="section-2">2. From characters to bytes</h2>
+<p><a href="../evidence/cryptohack-general.png"><img style="width:100%;height:auto" alt="General challenge list showing Encoding, XOR, Mathematics and Data Formats" src="../evidence/cryptohack-general.png" /></a></p>
+<p><em>Figure 2. CryptoHack General, December 13, 2026. All 19 visible challenges have gold stars, including five each in Encoding, XOR and Mathematics, plus four in Data Formats.</em></p>
+<h3>Encoding and XOR</h3>
+<p>The ASCII values 72, 101, 108, 108 and 111 spell “Hello.” The same bytes appear as 48656c6c6f in hexadecimal and SGVsbG8= in Base64. I can recover the text from either representation using only the encoding rules. That matters when reviewing a configuration file because an unreadable string can still expose a secret to anyone who can read the file.</p>
+<p>The XOR example starts with the letter C in “CTF demo.” Its byte value is 0x43. Applying the mask 0x37 gives 0x74, and applying it again returns 0x43. The script checked that every byte came back. A one-byte mask has only 256 possible values, so the round trip alone says very little about confidentiality.</p>
+<hr />
+<h2 id="section-3">3. What AES reveals and what GCM checks</h2>
+<p><a href="../evidence/cryptohack-aes.png"><img style="width:100%;height:auto" alt="Seven gold stars under How AES Works, from Keyed Permutations through Bringing It All Together" src="../evidence/cryptohack-aes.png" /></a></p>
+<p><em>Figure 3. CryptoHack Symmetric Ciphers, December 13, 2026. All seven challenges in How AES Works have gold stars. The mode comparisons below come from the local lab.</em></p>
+<h3>Four blocks, one distinct value</h3>
+<p>The Round Keys exercise connects back to XOR. AES combines the state with a round key using XOR. Substitution changes individual byte values, while shifting rows and mixing columns spread their influence across the block. Those operations take place within a 16-byte block [1].</p>
+<p>The local script repeated “REPEATED BLOCK!!” four times. The space and both exclamation points matter because they bring the phrase to exactly 16 bytes. In ECB mode, each copy starts on a block boundary and goes through the same transformation with the same key. Splitting the 64 ciphertext bytes into four blocks gave just one distinct value. If the phrase had been 15 bytes long, the boundaries would have shifted and this comparison would have been different.</p>
+<h3>Changing one bit</h3>
+<p>The script then encrypted the same bytes with AES-GCM, flipped one bit of ciphertext and kept the original tag. Decryption raised InvalidTag. The recipient could reject the altered message before using it. For real data, I would use an authenticated encryption library and ensure that a nonce never repeats under the same GCM key [2]. The fixed values in the script are for this isolated example only.</p>
+<hr />
+<h2 id="section-4">4. From modular arithmetic to trust</h2>
+<h3>Why a modular inverse matters</h3>
+<p>The Mathematics section gave me a way to check the RSA example by hand. The script starts with primes 61 and 53, so their product is 3,233. Euler’s totient is 60 × 52 = 3,120. The public exponent 17 is relatively prime to 3,120, which means it has a modular inverse.</p>
+<p>The inverse is 2,753. I can check that by multiplying 17 × 2,753 to get 46,801, exactly one more than 15 × 3,120. Raising 42 to the public exponent modulo 3,233 produced 2,557. Applying the private exponent recovered 42. The script starts with both primes and uses tiny numbers so the arithmetic is visible. It demonstrates a round trip with textbook RSA.</p>
+<h3>What changed when the message changed?</h3>
+<p>The hashing example changed “lab message” to “lab messagf.” That one-character edit changed 123 of the 256 output bits in SHA-256. The count describes this pair of inputs. A collision would require two distinct inputs with exactly the same digest, and this comparison cannot establish how hard it is to find one.</p>
+<p>I also considered what would happen if someone could replace both a download and the digest posted next to it. The two could still match. The signature experiment adds a separate check. The script generated an Ed25519 key pair and signed “release 1.” Verification succeeded for the original message. When the script passed “release 2” with the same signature, the verifier rejected it.</p>
+<h3>Where public key infrastructure comes in</h3>
+<p>The local verifier already had the right public key because the script generated it. A browser connecting to a site for the first time has a different problem. It needs to decide whether the key it receives belongs to the site it meant to reach.</p>
+<p>The Data Formats exercises connect to that problem. A PEM file can contain a certificate, and a parser can extract its public key. To trust that key for a website, the browser also needs to validate the certificate chain to a trusted root, check validity dates and confirm that the certificate covers the requested hostname [3, 4]. A correctly parsed certificate for a different site would still fail that last check.</p>
+<p><strong>Evidence boundary.</strong> The RSA, SHA-256 and Ed25519 results are local experiments. CryptoHack RSA and hash challenges, CyberChef work and the padding-oracle exercise remain unverified. The certificate discussion is a course application, with no certificate validation lab claimed here.</p>
+<hr />
+<h2 id="section-5">5. Defender analysis and reflection</h2>
+<h3>What I would check in a review</h3>
+<p><strong>Stored secrets.</strong> I would trace a sensitive value from input to storage. If the application only converts it to Base64, anyone who can read the stored string can recover the bytes. Where confidentiality is required, I would check who can access the encryption key as well as who can read the file.</p>
+<p><strong>Encrypted records.</strong> I would look for ECB use, review how the application assigns GCM nonces and test that a modified record is rejected before any plaintext reaches the application. The follow-up test included a valid record as a control. A program that rejects every message would pass a tampering test by accident.</p>
+<p><strong>Software releases.</strong> I would check where the verifier obtained the public key and who currently has permission to publish. Ledger’s account of the Connect Kit incident describes a former employee who still had npm access [5]. Removing registry permissions during offboarding addresses a risk that checking the bytes of a signed release alone cannot resolve.</p>
+<h3>Reflection</h3>
+<p>The most useful detail in the lab was the length of “REPEATED BLOCK!!” I could explain the four matching blocks only after counting the space and punctuation. That changed how I would describe the result in a security review. I can say exactly what an observer learns, why the alignment matters and what the experiment leaves unknown.</p>
+<p>The same distinction came up with signatures. I can verify that “release 1” matches a signature under a particular key. Before installing the release, I still need a reason to trust that key and the process that produced the file.</p>
+<h2 id="section-6">6. Sources and reproducibility</h2>
+<p>[1] NIST, <a href="https://csrc.nist.gov/pubs/fips/197/final">FIPS 197, Advanced Encryption Standard</a> · [2] NIST, <a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">SP 800-38D, GCM</a></p>
+<p>[3] IETF, <a href="https://www.rfc-editor.org/rfc/rfc5280#section-6">RFC 5280, Certificate Path Validation</a> · [4] IETF, <a href="https://www.rfc-editor.org/rfc/rfc9525">RFC 9525, Service Identity</a></p>
+<p>[5] Ledger, <a href="https://www.ledger.com/blog/security-incident-report">Security Incident Report</a> · CryptoHack <a href="https://cryptohack.org/challenges/introduction/">Introduction</a>, <a href="https://cryptohack.org/challenges/general/">General</a> and <a href="https://cryptohack.org/challenges/aes/">Symmetric Ciphers</a></p>
+<p>The portfolio includes the crypto() function in <a href="../labs/run_labs.py">run_labs.py</a> and its <a href="../evidence/lab-1.json">recorded results</a>. The Ed25519 check appears at the start of <a href="../labs/extended.py">extended.py</a>, with its <a href="../evidence/extended.json">signature result</a>.</p>
+<hr />
+<h2 id="section-7">Appendix A. CryptoHack progress and lab results</h2>
+<h3>Reading the screenshots</h3>
+<p>The three screenshots show 27 gold stars across 29 visible challenges. The dates below record when the screenshots were taken. The solve counts on the right are platform totals, so I used the stars next to the challenge names to describe my progress.</p>
+<p><strong>Figure 1 · December 12, 11:58 PM.</strong> Network Attacks has the only gold star in this introductory list. Finding Flags and Great Snakes have outline stars.</p>
+<p><strong>Figure 2 · December 13, 12:22 AM.</strong> All five Encoding, five XOR, five Mathematics and four Data Formats challenges have gold stars. The four data format tasks cover PEM, certificates, SSH keys and certificate transparency.</p>
+<p><strong>Figure 3 · December 13, 12:57 AM.</strong> All seven How AES Works tasks have gold stars. This list ends at Bringing It All Together. It does not show completion of any separate cipher mode exercises.</p>
+<h3>Checking the local experiments</h3>
+<p><strong>Encoding.</strong> The Python check reconstructed “Hello” from five ASCII values and converted the bytes to 48656c6c6f in hex and SGVsbG8= in Base64. Decoding the Base64 value returned the original five bytes.</p>
+<p><strong>XOR.</strong> Applying the mask 0x37 to “CTF demo” produced the hex string 7463711753525a58. Applying the same mask again restored all eight bytes, including the space.</p>
+<p><strong>AES.</strong> The ECB check counted one distinct block among four. For the follow-up GCM test, the script generated a fresh key and encrypted the same 64 bytes once. The original record decrypted successfully. The copy with one changed bit raised InvalidTag. Checking both outcomes rules out a verifier that simply rejects every record.</p>
+<p><strong>Reproduction.</strong> From the portfolio folder, run python labs/report_checks.py with the cryptography package installed. The <a href="../labs/report_checks.py">check script</a> compares the original lab results with the saved record and prints the <a href="../evidence/report-1-checks.json">additional results</a>. These tests use synthetic data and do not submit anything to CryptoHack.</p>
+<h2 id="section-8">Reproducible code and recorded output</h2>
 <p>The code below is the part of <a href="../labs/run_labs.py">run_labs.py</a> for this writeup. The additional tests are in <a href="../labs/extended.py">extended.py</a>.</p>
 <pre><code class="language-python">def crypto():
     key=bytes(range(16)); block=b'REPEATED BLOCK!!'; data=block*4
@@ -34,12 +86,5 @@
   &quot;SHA256 changed bits&quot;: 123,
   &quot;XOR round trip&quot;: true
 }
-</code></pre>
-<h2>Further reading</h2>
-<ul>
-<li><a href="https://cryptohack.org/">https://cryptohack.org/</a></li>
-<li><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">https://csrc.nist.gov/pubs/sp/800/38/d/final</a></li>
-<li><a href="https://cwe.mitre.org/data/definitions/327.html">https://cwe.mitre.org/data/definitions/327.html</a></li>
-<li><a href="https://cwe.mitre.org/data/definitions/326.html">https://cwe.mitre.org/data/definitions/326.html</a></li>
-</ul></main>
+</code></pre></main>
 <footer><a href="../index.html#report-1">Back to writeup 1</a> <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>

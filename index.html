@@ -22,18 +22,19 @@
     <article id="report-1">
       <span>Writeup 1</span>
       <div>
-        <h2><a href="writeups/project-1.html">Cryptography &amp; signatures</a></h2>
+        <h2><a href="writeups/project-1.html">Cryptography and Public Key Infrastructure</a></h2>
         <p>For my first writeup I wanted to see if you could tell that part of a message repeated even after it was encrypted. All 4 encrypted blocks matched when the script used ECB.</p>
         <nav class="links" aria-label="Writeup 1 materials">
           <a href="writeups/project-1.html">Read report</a>
           <a href="writeups/project-1.pdf">PDF</a>
+          <a href="writeups/project-1.html#proof">Screenshots</a>
           <a href="experiments.html#cryptography">Try experiment</a>
           <a href="posts/cryptography.html">Blog post</a>
         </nav>
         <details>
           <summary>What the results show</summary>
           <p>Changing one bit in the GCM test caused decryption to fail. For the signature test, changing “release 1” to “release 2” was enough for the original signature to fail as well.</p>
-          <p>The results here are from the Python examples. I don’t have CryptoHack or CyberChef results included.</p>
+          <p>Three screenshots show 27 starred CryptoHack challenges. The RSA, hashing and signature tests ran locally.</p>
           <div class="links"><a href="evidence/lab-1.json">Lab 1 results</a> <a href="evidence/extended.json">Extended results</a></div>
         </details>
       </div>
@@ -120,7 +121,7 @@
     <h2>About the experiments</h2>
     <div>
       <p>Each writeup has a blog post and an example you can try. I also included my <a href="posts/linux-command-line.html">Linux notes</a>. An AI assistant ran the Python experiments offline and saved the results in the evidence folder.</p>
-      <p>The <a href="presentation.pdf">slides</a> and blog posts are available here. The files don’t document the external challenges, capstone box, faculty meetings, presentation delivery or reader feedback.</p>
+      <p>The <a href="presentation.pdf">slides</a> and blog posts are available here. Report 1 includes CryptoHack evidence. The remaining files don’t document the other external challenges, capstone box, faculty meetings, presentation delivery or reader feedback.</p>
     </div>
   </section>
   <section id="files" class="support">
