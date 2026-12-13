@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Why a login test needs a successful read · Security Notes</title><link rel="stylesheet" href="../style.css">
-<header><a href="../index.html">Security Notes</a><a href="../index.html#notes">All posts</a></header>
-<main><article class="post"><div class="meta">Study 02 / Access</div><h1>Why a login test needs a successful read</h1>
+<title>Why a login test needs a successful read · Security Notes</title><link rel="icon" href="../computer.svg"><link rel="stylesheet" href="../style.css">
+<header><a class="brand" href="../index.html">Security Notes</a><nav aria-label="Main"><a href="../index.html" aria-current="page">Notes</a><a href="../experiments.html">Labs &amp; reports</a><a href="../experiments.html#downloads">Files</a></nav></header>
+<main><article class="post"><div class="meta">Access control · <time datetime="2026-12-12">December 12, 2026</time></div><h1>Why a login test needs a successful read</h1>
 <p>Alice signs in, completes the second step of login and opens her grades. That’s the easy case to forget when writing tests for a privacy bug.</p>
 <p>Suppose the portal has two students and one record per student. There are three ways to arrive at a record page (as Alice, as Bob or signed out), two possible records and two states for the second login step. Of those twelve combinations, only two should work.</p>
 <p>Try the demo with A signed in and B selected as the owner. Leave MFA checked. Now change just the owner to A. If both requests fail, you’ve protected Bob’s grades, but Alice still has a good reason to call the help desk.</p>
 <p><a href="https://portswigger.net/web-security/access-control">Access control overview</a></p>
 <nav class="links"><a href="../experiments.html#access">Try the experiment</a><a href="../writeups/project-2.html">Read report</a><a href="../writeups/project-2.pdf">PDF</a></nav><hr><p><small>Lab note · An AI assistant ran the Python examples offline with test data.</small></p>
-</article></main></html>
+</article></main>
+<footer>CS 419 &nbsp;·&nbsp; Fall 2026 <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Injection, Sandboxing &amp; Malware Triage · Security Notes</title><link rel="stylesheet" href="../style.css"><main class="report"><nav class="links"><a href="../experiments.html#triage">Try the experiment</a><a href="../experiments.html">All studies</a><a href="../writeups/project-4.pdf">PDF</a></nav><h1>04 | Injection, Sandboxing &amp; Malware Triage</h1>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Injection, Sandboxing &amp; Malware Triage · Security Notes</title><link rel="icon" href="../computer.svg"><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">Security Notes</a><nav aria-label="Main"><a href="../index.html">Notes</a><a href="../experiments.html" aria-current="page">Labs &amp; reports</a><a href="../experiments.html#downloads">Files</a></nav></header><main class="report"><div class="meta">Lab report 4</div><h1>Injection, Sandboxing &amp; Malware Triage</h1><nav class="links"><a href="../experiments.html#triage">Try the experiment</a><a href="../writeups/project-4.pdf">Download PDF</a></nav>
 <p>A search for printable strings found LAB_MARKER and example.invalid in the sample. The script that made it also tells us exactly where those strings came from. It placed them after the letters MZ and eight zero bytes. There is no executable code in the sample.</p>
 <h2>Comparing the fragment with a Windows launcher</h2>
 <p>The second file was t64.exe, the distlib launcher bundled with pip 23.0.1. The <a href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format">PE format reference</a> gives context for the machine field 0x8664 and the section table. The parser found six sections named .text, .rdata, .data, .pdata, .rsrc and .reloc.</p>
@@ -38,4 +38,5 @@
 <li><a href="https://cwe.mitre.org/data/definitions/78.html">https://cwe.mitre.org/data/definitions/78.html</a></li>
 <li><a href="https://ghidra-sre.org/">https://ghidra-sre.org/</a></li>
 <li><a href="https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html">https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html</a></li>
-</ul></main></html>
+</ul></main>
+<footer>CS 419 &nbsp;·&nbsp; Fall 2026 <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>

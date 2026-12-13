@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cryptography &amp; PKI · Security Notes</title><link rel="stylesheet" href="../style.css"><main class="report"><nav class="links"><a href="../experiments.html#cryptography">Try the experiment</a><a href="../experiments.html">All studies</a><a href="../writeups/project-1.pdf">PDF</a></nav><h1>01 | Cryptography &amp; PKI</h1>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cryptography &amp; PKI · Security Notes</title><link rel="icon" href="../computer.svg"><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">Security Notes</a><nav aria-label="Main"><a href="../index.html">Notes</a><a href="../experiments.html" aria-current="page">Labs &amp; reports</a><a href="../experiments.html#downloads">Files</a></nav></header><main class="report"><div class="meta">Lab report 1</div><h1>Cryptography &amp; PKI</h1><nav class="links"><a href="../experiments.html#cryptography">Try the experiment</a><a href="../writeups/project-1.pdf">Download PDF</a></nav>
 <p>The message in this experiment is 64 bytes long. It consists of four copies of REPEATED BLOCK!!, including the space and both exclamation marks. Each copy fills one AES block.</p>
 <h2>The repeated block</h2>
 <p>With AES-ECB, the four ciphertext blocks had just one distinct value. An observer could tell where the message repeated. The result depends on alignment, so a lack of duplicates would be weak evidence for ruling out ECB (CWE-327).</p>
@@ -42,4 +42,5 @@
 <li><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">https://csrc.nist.gov/pubs/sp/800/38/d/final</a></li>
 <li><a href="https://cwe.mitre.org/data/definitions/327.html">https://cwe.mitre.org/data/definitions/327.html</a></li>
 <li><a href="https://cwe.mitre.org/data/definitions/326.html">https://cwe.mitre.org/data/definitions/326.html</a></li>
-</ul></main></html>
+</ul></main>
+<footer>CS 419 &nbsp;·&nbsp; Fall 2026 <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>

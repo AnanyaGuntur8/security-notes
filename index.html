@@ -4,25 +4,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Notes from a computer security course, with small experiments you can run in your browser.">
 <title>Security Notes</title>
-<link rel="stylesheet" href="style.css">
-<header><a href="./">Security Notes</a><nav aria-label="Main"><a href="experiments.html">Reports &amp; experiments</a><a href="#notes">Posts</a></nav></header>
-<main>
-  <section class="intro">
-    <h1>Security Notes</h1>
-    <p>Notes from a computer security course, with small experiments you can run in your browser.</p>
-  <a href="experiments.html">Reports and lab files</a></section>
-  <section class="entries" id="notes" aria-labelledby="notes-title">
-    <h2 id="notes-title">Posts</h2>
-<article><div class="meta">Study 05 / Network</div><h3><a href="posts/network.html">One DNS reply, two different ratios</a></h3><p>Counting the headers brings the ratio down from 14.71× to 7.86×.</p></article>
-<article><div class="meta">Study 04 / Triage</div><h3><a href="posts/triage.html">A domain name in a file</a></h3><p>The string example.invalid came from a file that can’t make a network request.</p></article>
-<article><div class="meta">Study 03 / Memory</div><h3><a href="posts/memory.html">The ninth byte</a></h3><p>Eight bytes fit. What should happen to the first eight when a ninth arrives?</p></article>
-<article><div class="meta">Study 02 / Access</div><h3><a href="posts/access.html">Why a login test needs a successful read</a></h3><p>A grade portal could pass ten of these twelve checks by locking everyone out.</p></article>
-<article><div class="meta">Study 01 / Cryptography</div><h3><a href="posts/cryptography.html">What ECB gives away</a></h3><p>The same 16 bytes appear four times. You can tell even after encryption.</p></article>
-    <article>
-      <div class="meta"><time datetime="2026-11-24">Nov 24, 2026</time><span>Linux</span></div>
-      <h3><a href="posts/linux-command-line.html">Starting with the Linux command line</a></h3>
-      <p>A short practice session on SSH, hidden files, and filenames with spaces.</p>
-    </article>
+<link rel="icon" href="computer.svg"><link rel="stylesheet" href="style.css">
+<header><a class="brand" href="index.html">CS 419</a><nav aria-label="Main"><a href="index.html" aria-current="page">Notes</a><a href="experiments.html">Labs &amp; reports</a><a href="experiments.html#downloads">Files</a></nav></header>
+<main id="notes">
+  <div class="masthead">
+    <div><h1>Security Notes</h1>
+    <p>Computer security, Fall 2026. Short notes from the course and a few experiments you can try in your browser.</p></div>
+    <img src="computer.svg" width="152" height="112" alt="">
+  </div>
+  <section class="entries" aria-label="Course notes">
+    <article><time datetime="2026-12-12">Dec 12</time><div><h2><a href="posts/network.html">One DNS reply, two different ratios</a></h2><p>Counting the headers brings the ratio down from 14.71× to 7.86×.</p></div></article>
+    <article><time datetime="2026-12-12">Dec 12</time><div><h2><a href="posts/triage.html">A domain name in a file</a></h2><p>The string example.invalid came from a file that can’t make a network request.</p></div></article>
+    <article><time datetime="2026-12-12">Dec 12</time><div><h2><a href="posts/memory.html">The ninth byte</a></h2><p>Eight bytes fit. What should happen to the first eight when a ninth arrives?</p></div></article>
+    <article><time datetime="2026-12-12">Dec 12</time><div><h2><a href="posts/access.html">Why a login test needs a successful read</a></h2><p>A grade portal could pass ten of these twelve checks by locking everyone out.</p></div></article>
+    <article><time datetime="2026-12-12">Dec 12</time><div><h2><a href="posts/cryptography.html">What ECB gives away</a></h2><p>The same 16 bytes appear four times. You can tell even after encryption.</p></div></article>
+    <article><time datetime="2026-11-24">Nov 24</time><div><h2><a href="posts/linux-command-line.html">Starting with the Linux command line</a></h2><p>A short practice session on SSH, hidden files, and filenames with spaces.</p></div></article>
   </section>
 </main>
+<footer>CS 419 &nbsp;·&nbsp; Fall 2026 <a href="experiments.zip" download>Lab files (.zip)</a></footer>
 </html>

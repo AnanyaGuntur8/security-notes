@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A domain name in a file · Security Notes</title><link rel="stylesheet" href="../style.css">
-<header><a href="../index.html">Security Notes</a><a href="../index.html#notes">All posts</a></header>
-<main><article class="post"><div class="meta">Study 04 / Triage</div><h1>A domain name in a file</h1>
+<title>A domain name in a file · Security Notes</title><link rel="icon" href="../computer.svg"><link rel="stylesheet" href="../style.css">
+<header><a class="brand" href="../index.html">Security Notes</a><nav aria-label="Main"><a href="../index.html" aria-current="page">Notes</a><a href="../experiments.html">Labs &amp; reports</a><a href="../experiments.html#downloads">Files</a></nav></header>
+<main><article class="post"><div class="meta">File analysis · <time datetime="2026-12-12">December 12, 2026</time></div><h1>A domain name in a file</h1>
 <p>It takes very little to make a file look interesting in a string search. This sample contains the letters <code>MZ</code>, some zero bytes, <code>LAB_MARKER</code> and <code>example.invalid</code>. That’s the entire file.</p>
 <p>Set the minimum string length to 11 in the demo. The marker disappears and the domain stays. If that filtered list were all you had, you’d miss the clearest hint that somebody made the file for a lab.</p>
 <p>There’s a useful comparison in the report. A real Windows launcher bundled with pip contains two DLL names that also show up in its import table. That gives the names a specific role in the file. To say what happened when the program ran, you’d still need a record of it running.</p>
 <p><a href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format">Microsoft PE format</a></p>
 <nav class="links"><a href="../experiments.html#triage">Try the experiment</a><a href="../writeups/project-4.html">Read report</a><a href="../writeups/project-4.pdf">PDF</a></nav><hr><p><small>Lab note · An AI assistant ran the Python examples offline with test data.</small></p>
-</article></main></html>
+</article></main>
+<footer>CS 419 &nbsp;·&nbsp; Fall 2026 <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>

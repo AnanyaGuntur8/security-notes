@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What ECB gives away · Security Notes</title><link rel="stylesheet" href="../style.css">
-<header><a href="../index.html">Security Notes</a><a href="../index.html#notes">All posts</a></header>
-<main><article class="post"><div class="meta">Study 01 / Cryptography</div><h1>What ECB gives away</h1>
+<title>What ECB gives away · Security Notes</title><link rel="icon" href="../computer.svg"><link rel="stylesheet" href="../style.css">
+<header><a class="brand" href="../index.html">Security Notes</a><nav aria-label="Main"><a href="../index.html" aria-current="page">Notes</a><a href="../experiments.html">Labs &amp; reports</a><a href="../experiments.html#downloads">Files</a></nav></header>
+<main><article class="post"><div class="meta">Cryptography · <time datetime="2026-12-12">December 12, 2026</time></div><h1>What ECB gives away</h1>
 <p>Count the characters in <code>REPEATED BLOCK!!</code>, including the space. There are 16. In ASCII that’s exactly one AES block, which makes the two exclamation marks surprisingly useful.</p>
 <p>Put four copies side by side and encrypt them in ECB mode. Split the result back into 16-byte pieces. All four match. Someone who only has the ciphertext can spot the repetition without knowing a single letter of the message.</p>
 <p>Take away one exclamation mark from each copy and the repeated phrase now starts in a different position in each block. The pattern gets harder to spot even though the encryption mode hasn’t changed. That’s one reason a quick search for duplicates can miss ECB.</p>
 <p><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST guide to GCM</a></p>
 <nav class="links"><a href="../experiments.html#cryptography">Try the experiment</a><a href="../writeups/project-1.html">Read report</a><a href="../writeups/project-1.pdf">PDF</a></nav><hr><p><small>Lab note · An AI assistant ran the Python examples offline with test data.</small></p>
-</article></main></html>
+</article></main>
+<footer>CS 419 &nbsp;·&nbsp; Fall 2026 <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>
