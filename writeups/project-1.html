@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cryptography and Public Key Infrastructure · Security Notes</title><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header><main class="report"><div class="meta">Lab report 1</div><h1>Cryptography and Public Key Infrastructure</h1><nav class="links"><a href="project-1.pdf">PDF with screenshots</a><a href="#proof">Screenshots</a><a href="../experiments.html#cryptography">Try experiment</a></nav><details><summary>Jump to a section</summary><ol><li><a href="#section-1">What can someone learn from ciphertext?</a></li><li><a href="#section-2">From characters to bytes</a></li><li><a href="#section-3">What AES reveals and what GCM checks</a></li><li><a href="#section-4">From modular arithmetic to trust</a></li><li><a href="#section-5">Defender analysis and reflection</a></li><li><a href="#section-6">Sources and reproducibility</a></li><li><a href="#section-7">Appendix A. CryptoHack progress and lab results</a></li><li><a href="#section-8">Reproducible code and recorded output</a></li></ol></details>
-<p><strong>Ananya Guntur</strong> · Rutgers University · Fall 2026</p>
+<p><strong>Ananya Guntur</strong> · Rutgers University</p>
 <p>Computer Security (01:198:419) · Professor Paul Krzyzanowski · Honors Contract, Report 1</p>
 <h2 id="section-1">1. What can someone learn from ciphertext?</h2>
 <p>I started with a question I could test without knowing how to decrypt a message. If the same sentence appears four times, can someone looking at the encrypted bytes tell that it repeats? In the first experiment, all four encrypted blocks matched. An observer could count the repetitions even though the words were hidden.</p>
@@ -7,19 +7,19 @@
 <h3>Scope and method</h3>
 <p>I used CryptoHack’s challenge pages to document progress and local Python examples to examine the underlying operations. The screenshots show the state of the challenge lists when captured. The experiments use synthetic messages, and an AI assistant ran the code offline and helped prepare this report.</p>
 <p><a id="proof" href="../evidence/cryptohack-intro.png"><img style="width:100%;height:auto" alt="CryptoHack introduction with a gold star beside Network Attacks" src="../evidence/cryptohack-intro.png" /></a></p>
-<p><em>Figure 1. CryptoHack introduction, December 12, 2026. Network Attacks has a gold star. Finding Flags and Great Snakes still have outline stars in this capture.</em></p>
+<p><em>Figure 1. CryptoHack introduction. Network Attacks has a gold star. Finding Flags and Great Snakes still have outline stars in this capture.</em></p>
 <p>The introductory list also shows why I kept the screenshots separate from the experiment results. A star records progress, but it cannot explain how a message was processed. For that, I needed inputs and outputs I could compare.</p>
 <hr />
 <h2 id="section-2">2. From characters to bytes</h2>
 <p><a href="../evidence/cryptohack-general.png"><img style="width:100%;height:auto" alt="General challenge list showing Encoding, XOR, Mathematics and Data Formats" src="../evidence/cryptohack-general.png" /></a></p>
-<p><em>Figure 2. CryptoHack General, December 13, 2026. All 19 visible challenges have gold stars, including five each in Encoding, XOR and Mathematics, plus four in Data Formats.</em></p>
+<p><em>Figure 2. CryptoHack General. All 19 visible challenges have gold stars, including five each in Encoding, XOR and Mathematics, plus four in Data Formats.</em></p>
 <h3>Encoding and XOR</h3>
 <p>The ASCII values 72, 101, 108, 108 and 111 spell “Hello.” The same bytes appear as 48656c6c6f in hexadecimal and SGVsbG8= in Base64. I can recover the text from either representation using only the encoding rules. That matters when reviewing a configuration file because an unreadable string can still expose a secret to anyone who can read the file.</p>
 <p>The XOR example starts with the letter C in “CTF demo.” Its byte value is 0x43. Applying the mask 0x37 gives 0x74, and applying it again returns 0x43. The script checked that every byte came back. A one-byte mask has only 256 possible values, so the round trip alone says very little about confidentiality.</p>
 <hr />
 <h2 id="section-3">3. What AES reveals and what GCM checks</h2>
 <p><a href="../evidence/cryptohack-aes.png"><img style="width:100%;height:auto" alt="Seven gold stars under How AES Works, from Keyed Permutations through Bringing It All Together" src="../evidence/cryptohack-aes.png" /></a></p>
-<p><em>Figure 3. CryptoHack Symmetric Ciphers, December 13, 2026. All seven challenges in How AES Works have gold stars. The mode comparisons below come from the local lab.</em></p>
+<p><em>Figure 3. CryptoHack Symmetric Ciphers. All seven challenges in How AES Works have gold stars. The mode comparisons below come from the local lab.</em></p>
 <h3>Four blocks, one distinct value</h3>
 <p>The Round Keys exercise connects back to XOR. AES combines the state with a round key using XOR. Substitution changes individual byte values, while shifting rows and mixing columns spread their influence across the block. Those operations take place within a 16-byte block [1].</p>
 <p>The local script repeated “REPEATED BLOCK!!” four times. The space and both exclamation points matter because they bring the phrase to exactly 16 bytes. In ECB mode, each copy starts on a block boundary and goes through the same transformation with the same key. Splitting the 64 ciphertext bytes into four blocks gave just one distinct value. If the phrase had been 15 bytes long, the boundaries would have shifted and this comparison would have been different.</p>
@@ -54,10 +54,10 @@
 <hr />
 <h2 id="section-7">Appendix A. CryptoHack progress and lab results</h2>
 <h3>Reading the screenshots</h3>
-<p>The three screenshots show 27 gold stars across 29 visible challenges. The dates below record when the screenshots were taken. The solve counts on the right are platform totals, so I used the stars next to the challenge names to describe my progress.</p>
-<p><strong>Figure 1 · December 12, 11:58 PM.</strong> Network Attacks has the only gold star in this introductory list. Finding Flags and Great Snakes have outline stars.</p>
-<p><strong>Figure 2 · December 13, 12:22 AM.</strong> All five Encoding, five XOR, five Mathematics and four Data Formats challenges have gold stars. The four data format tasks cover PEM, certificates, SSH keys and certificate transparency.</p>
-<p><strong>Figure 3 · December 13, 12:57 AM.</strong> All seven How AES Works tasks have gold stars. This list ends at Bringing It All Together. It does not show completion of any separate cipher mode exercises.</p>
+<p>The three screenshots show 27 gold stars across 29 visible challenges. The solve counts on the right are platform totals, so I used the stars next to the challenge names to describe my progress.</p>
+<p><strong>Figure 1.</strong> Network Attacks has the only gold star in this introductory list. Finding Flags and Great Snakes have outline stars.</p>
+<p><strong>Figure 2.</strong> All five Encoding, five XOR, five Mathematics and four Data Formats challenges have gold stars. The four data format tasks cover PEM, certificates, SSH keys and certificate transparency.</p>
+<p><strong>Figure 3.</strong> All seven How AES Works tasks have gold stars. This list ends at Bringing It All Together. It does not show completion of any separate cipher mode exercises.</p>
 <h3>Checking the local experiments</h3>
 <p><strong>Encoding.</strong> The Python check reconstructed “Hello” from five ASCII values and converted the bytes to 48656c6c6f in hex and SGVsbG8= in Base64. Decoding the Base64 value returned the original five bytes.</p>
 <p><strong>XOR.</strong> Applying the mask 0x37 to “CTF demo” produced the hex string 7463711753525a58. Applying the same mask again restored all eight bytes, including the space.</p>
