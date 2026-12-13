@@ -1,9 +1,11 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Four encrypted blocks, one visible pattern · Security Notes</title><link rel="stylesheet" href="../style.css">
+<title>What ECB gives away · Security Notes</title><link rel="stylesheet" href="../style.css">
 <header><a href="../index.html">Security Notes</a><a href="../index.html#notes">All posts</a></header>
-<main><article class="post"><div class="meta">Study 01 / Cryptography</div><h1>Four encrypted blocks, one visible pattern</h1><p><strong>What can someone learn from a message they cannot read?</strong></p>
-<p>Four copies of the same 16-byte message went into AES in ECB mode. All four ciphertext blocks matched. An observer could mark every repetition without having the key. On a form with recurring fields, even that small clue might reveal which entries share a value.</p><p>Changing one byte in a separate AES-GCM test caused verification to fail. A second test signed the words “release 1” with Ed25519. The signature verified for the original and failed for “release 2”. Each test asks a different question. Repetition concerns confidentiality, the modified ciphertext tests integrity, and the signature connects a message to a key.</p><h2>What to check next</h2><p>Who vouches for the key? A project that distributes software needs a trustworthy way to share its verification key. Otherwise a valid signature can still point to the wrong publisher.</p>
+<main><article class="post"><div class="meta">Study 01 / Cryptography</div><h1>What ECB gives away</h1>
+<p>Count the characters in <code>REPEATED BLOCK!!</code>, including the space. There are 16. In ASCII that’s exactly one AES block, which makes the two exclamation marks surprisingly useful.</p>
+<p>Put four copies side by side and encrypt them in ECB mode. Split the result back into 16-byte pieces. All four match. Someone who only has the ciphertext can spot the repetition without knowing a single letter of the message.</p>
+<p>Take away one exclamation mark from each copy and the repeated phrase now starts in a different position in each block. The pattern gets harder to spot even though the encryption mode hasn’t changed. That’s one reason a quick search for duplicates can miss ECB.</p>
 <p><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST guide to GCM</a></p>
-<nav class="links"><a href="../experiments.html#cryptography">Try the experiment</a><a href="../writeups/project-1.html">Read report</a><a href="../writeups/project-1.pdf">PDF</a></nav><hr><p>Based on assistant-run offline experiments using local test data. No external challenge completion is claimed.</p>
+<nav class="links"><a href="../experiments.html#cryptography">Try the experiment</a><a href="../writeups/project-1.html">Read report</a><a href="../writeups/project-1.pdf">PDF</a></nav><hr><p><small>Lab note · An AI assistant ran the Python examples offline with test data.</small></p>
 </article></main></html>

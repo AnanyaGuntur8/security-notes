@@ -1,9 +1,14 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Would you alert on a 14.7× reply? · Security Notes</title><link rel="stylesheet" href="../style.css">
+<title>One DNS reply, two different ratios · Security Notes</title><link rel="stylesheet" href="../style.css">
 <header><a href="../index.html">Security Notes</a><a href="../index.html#notes">All posts</a></header>
-<main><article class="post"><div class="meta">Study 05 / Network</div><h1>Would you alert on a 14.7× reply?</h1><p><strong>One DNS exchange ties together five lessons about evidence.</strong></p>
-<p>A generated DNS question occupies 28 bytes. Its reply occupies 412. Scapy and tcpdump agree when counting UDP payloads. The ratio crosses the example alert threshold of ten, yet the entire capture consists of a single invented exchange written straight to disk.</p><p>An analyst would want to know how often this happened, how much traffic arrived and whether many replies converged on one destination. The same discipline applies to a separate in-memory TLS 1.3 exchange. Both peers completed the handshake using a locally trusted certificate. The server still needs to decide which records the client may read.</p><h2>What to check next</h2><p>Across these five studies, the most useful test was often the comparison case. A changed message challenged the signature. A legitimate read challenged the access policy. Eight bytes challenged the boundary check. A real file gave context to a string. What comparison would help you decide whether to investigate this DNS reply?</p>
+<main><article class="post"><div class="meta">Study 05 / Network</div><h1>One DNS reply, two different ratios</h1>
+<p>Here’s the whole capture, as far as the UDP payloads go.</p>
+<pre>Question     28 bytes
+Answer      412 bytes</pre>
+<p>Divide 412 by 28 and the answer is nearly fifteen times the size of the question. An alert set to go off at 10× would fire.</p>
+<p>Now count the IPv4 and UDP headers. Both packets gain 28 bytes. That doubles the size of the question and barely changes the answer. Suddenly the same exchange falls below the threshold.</p>
+<p>Before tuning a rule like this, it’s worth finding out what the byte counter includes. In this case the two packets came straight from a Python script, so there’s no traffic history to tell us whether replies like this are unusual.</p>
 <p><a href="https://www.rfc-editor.org/rfc/rfc8446">TLS 1.3 specification</a></p>
-<nav class="links"><a href="../experiments.html#network">Try the experiment</a><a href="../writeups/project-5.html">Read report</a><a href="../writeups/project-5.pdf">PDF</a></nav><hr><p>Based on assistant-run offline experiments using local test data. No external challenge completion is claimed.</p>
+<nav class="links"><a href="../experiments.html#network">Try the experiment</a><a href="../writeups/project-5.html">Read report</a><a href="../writeups/project-5.pdf">PDF</a></nav><hr><p><small>Lab note · An AI assistant ran the Python examples offline with test data.</small></p>
 </article></main></html>

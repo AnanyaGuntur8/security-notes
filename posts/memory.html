@@ -2,8 +2,12 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The ninth byte · Security Notes</title><link rel="stylesheet" href="../style.css">
 <header><a href="../index.html">Security Notes</a><a href="../index.html#notes">All posts</a></header>
-<main><article class="post"><div class="meta">Study 03 / Memory</div><h1>The ninth byte</h1><p><strong>A tiny experiment explains why the last valid input belongs in a test suite.</strong></p>
-<p>A model reserves eight bytes for a message and places the word GUARD!!! immediately after it. In the unchecked example, twelve bytes of input turn the marker into AAAAD!!!. The surrounding Python array still has room. The error is in the smaller boundary the program promised to respect.</p><p>A second run tried seven, eight and nine bytes with the length check in place. Seven left one slot free. Eight filled the region. Nine left it completely untouched. The marker survived all three tests.</p><h2>What to check next</h2><p>Checking only the marker would miss a function that silently drops every message. The bytes before the marker show whether valid input actually arrived. The exercise models a layout in Python and says nothing about the stack protections on this computer.</p>
+<main><article class="post"><div class="meta">Study 03 / Memory</div><h1>The ninth byte</h1>
+<p>The dots below are empty slots. The word on the right makes it easy to see if a write goes too far.</p>
+<pre>........ | GUARD!!!</pre>
+<p>In the unchecked Python example, twelve A’s fit inside the larger array. Unfortunately, the last four land on top of the first four letters of the marker.</p>
+<pre>AAAAAAAA | AAAAD!!!</pre>
+<p>The checked version rejects the whole write if it’s too long. Slide from eight bytes to nine in the demo. All eight dots come back because each trial starts with an empty buffer. If the code quietly cut off the ninth byte instead, the guard would look just as healthy. The difference shows up on the left.</p>
 <p><a href="https://cwe.mitre.org/data/definitions/787.html">Out-of-bounds writes</a></p>
-<nav class="links"><a href="../experiments.html#memory">Try the experiment</a><a href="../writeups/project-3.html">Read report</a><a href="../writeups/project-3.pdf">PDF</a></nav><hr><p>Based on assistant-run offline experiments using local test data. No external challenge completion is claimed.</p>
+<nav class="links"><a href="../experiments.html#memory">Try the experiment</a><a href="../writeups/project-3.html">Read report</a><a href="../writeups/project-3.pdf">PDF</a></nav><hr><p><small>Lab note · An AI assistant ran the Python examples offline with test data.</small></p>
 </article></main></html>

@@ -1,9 +1,11 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Which two requests should pass? · Security Notes</title><link rel="stylesheet" href="../style.css">
+<title>Why a login test needs a successful read · Security Notes</title><link rel="stylesheet" href="../style.css">
 <header><a href="../index.html">Security Notes</a><a href="../index.html#notes">All posts</a></header>
-<main><article class="post"><div class="meta">Study 02 / Access</div><h1>Which two requests should pass?</h1><p><strong>Two accounts, two records and a dozen ways to ask for access.</strong></p>
-<p>Imagine a grade portal with one record each for A and B. A visitor can be anonymous, signed in as A or signed in as B. Pair those states with a yes or no for completed MFA and two possible record owners. That gives twelve requests.</p><p>The local policy allowed exactly two. Each user could read their own record after completing MFA. The ten denials included a visitor with no identity but a positive MFA flag. Testing that odd combination makes the policy explicit even when session state is inconsistent.</p><h2>What to check next</h2><p>A test that denies every request would protect both records and make the portal useless. Keep the two successful reads in the test suite. In a real application, also check where the server obtains identity and how it invalidates old sessions.</p>
+<main><article class="post"><div class="meta">Study 02 / Access</div><h1>Why a login test needs a successful read</h1>
+<p>Alice signs in, completes the second step of login and opens her grades. That’s the easy case to forget when writing tests for a privacy bug.</p>
+<p>Suppose the portal has two students and one record per student. There are three ways to arrive at a record page (as Alice, as Bob or signed out), two possible records and two states for the second login step. Of those twelve combinations, only two should work.</p>
+<p>Try the demo with A signed in and B selected as the owner. Leave MFA checked. Now change just the owner to A. If both requests fail, you’ve protected Bob’s grades, but Alice still has a good reason to call the help desk.</p>
 <p><a href="https://portswigger.net/web-security/access-control">Access control overview</a></p>
-<nav class="links"><a href="../experiments.html#access">Try the experiment</a><a href="../writeups/project-2.html">Read report</a><a href="../writeups/project-2.pdf">PDF</a></nav><hr><p>Based on assistant-run offline experiments using local test data. No external challenge completion is claimed.</p>
+<nav class="links"><a href="../experiments.html#access">Try the experiment</a><a href="../writeups/project-2.html">Read report</a><a href="../writeups/project-2.pdf">PDF</a></nav><hr><p><small>Lab note · An AI assistant ran the Python examples offline with test data.</small></p>
 </article></main></html>

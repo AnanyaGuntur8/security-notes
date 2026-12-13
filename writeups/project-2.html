@@ -1,21 +1,17 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authentication &amp; Access Control · Security Notes</title><link rel="stylesheet" href="../style.css"><main class="report"><nav class="links"><a href="../experiments.html#access">Try the experiment</a><a href="../experiments.html">All studies</a><a href="../writeups/project-2.pdf">PDF</a></nav><h1>02 | Authentication &amp; Access Control</h1>
-<p>Draft technical report • Original contract due date: October 16, 2026</p>
-<p>Evidence scope: assistant-executed local demonstration, not verified student or platform completion.</p>
-<h2>Problem summary and threat context</h2>
-<p>Authentication establishes identity; authorization determines whether an authenticated identity may access a resource or perform an action. An application can verify credentials correctly while failing to restrict access to another account’s records. The experiment models two users with synthetic data and a password storage example. It also models an incomplete multifactor authentication session. No real accounts, password databases or web servers are involved.</p>
-<h2>Experiment design</h2>
-<p>Run the shared script and inspect lab-2.json. Alice is the modeled session identity. The unchecked record lookup accepts a record identifier without considering the owner. Requesting record 2 returns Bob’s synthetic record. The corrected implementation compares the record owner with the authenticated identity before returning data. Test both Alice’s own record and Bob’s record so the fix demonstrates permitted and denied behavior. The password test compares a deliberately weak unsalted SHA-256 digest with three synthetic candidate strings. A separate test computes scrypt with two different salts for the same example password. The MFA model requires both factors to be complete.</p>
-<h2>Results and interpretation</h2>
-<p>The unchecked function returns synthetic B, while the protected lookup denies the cross-user request and returns synthetic A for the legitimate owner. The weak digest matches the second candidate. Two salted scrypt outputs differ, showing why identical passwords should not automatically have identical stored verifiers. The incomplete MFA state is denied. This is not a password cracking benchmark, and no timing comparison between scrypt and SHA-256 was performed. The MFA boolean model is not an implementation of a real authentication protocol.</p>
-<h2>Defender analysis</h2>
-<p>The missing ownership test represents an authorization bypass through a user-controlled key (CWE-639), also described as an insecure direct object reference. Enforce authorization on every request at the server and derive identity from a trusted session rather than a submitted user ID. Apply least privilege and deny by default. Fast general-purpose hashing for passwords represents insufficient computational effort (CWE-916). Use a dedicated password hashing function such as Argon2id or scrypt with unique random salts, tuned resource costs and controlled upgrade procedures. Salts prevent shared precomputation but do not make weak passwords strong. An incomplete MFA session must not receive privileges reserved for a fully authenticated session.</p>
-<h2>Detection and production implications</h2>
-<p>Build a role-by-resource test matrix containing owner, non-owner, unauthenticated and administrative cases. Monitor repeated denied resource requests, unexpected privilege changes and abnormal authentication patterns while avoiding logging passwords or session secrets. Enforce MFA server-side on protected operations and secure account recovery as carefully as the primary login path. Rate limiting helps with online guessing but does not protect stolen password verifiers from offline attempts. Audit recovery and fallback paths because they can undermine otherwise strong authentication.</p>
-<h2>Twelve access decisions</h2>
-<p>The extended test crosses three identities (anonymous, A, B), two MFA states and two owners. Its expected results enumerate two permitted tuples. A with completed MFA can read A, and B with completed MFA can read B. All ten remaining combinations failed closed. Even a positive MFA flag on an anonymous request granted nothing. Testing both successful reads also rules out a policy that denies everything.</p>
-<p>A passkey can authenticate a user, and a device may require a local biometric check before using a protected key. Neither determines document ownership. A CAPTCHA likewise cannot grant resource access. For a document store, map authorized record IDs to server-managed paths and restrict reads to the permitted directory.</p>
-<p>HTTP sessions, password tool exercises and PortSwigger work remain unverified.</p>
-<p>Run python labs/extended.py for the additional tests. See <a href="../evidence/extended.json">recorded results</a> and the <a href="https://ananyaguntur8.github.io/security-notes/posts/access.html">public summary</a>.</p>
+<p>Alice requested record 2. The first lookup returned “synthetic B”, Bob’s record. The function had enough information to find the record and never asked who owned it.</p>
+<h2>The smallest useful regression test</h2>
+<p>The revised lookup compared the record owner with the signed-in user. It denied Alice’s request for record 2 and returned “synthetic A” for record 1. Keeping both checks catches a tempting mistake in a privacy fix. A function that always returns an empty result would pass the first check.</p>
+<p>The missing ownership check is an example of CWE-639. In a web application, the server should get Alice’s identity from the session and apply the policy on every read. For downloads, the server can map an authorized record to a file and keep reads inside the permitted directory.</p>
+<h2>Twelve ways to request a record</h2>
+<p>The second experiment used A, B and an anonymous visitor. Each could request either record with the MFA flag set or cleared. Only A reading A and B reading B with MFA complete succeeded. The other ten requests failed.</p>
+<p>One row looks odd at first. The visitor has no identity, yet the MFA flag is set. Including that combination checks how the policy handles inconsistent session data. Even a successful biometric check on a device or a passkey login would leave the server with a separate ownership decision.</p>
+<h2>What the password test measured</h2>
+<p>A fixed example password matched the second of three sample strings when compared using unsalted SHA-256. With scrypt, two different salts gave different stored values for the same password. That matters if two users pick the same password. Someone comparing the stored values can no longer spot the match directly.</p>
+<p>There was no timing test. The results say nothing about how long a guess takes. In a deployment, choose a password hashing function with a cost the service can sustain, generate a fresh random salt for each verifier and review that cost as hardware changes (CWE-916). Online rate limits only help while requests pass through the service.</p>
+<p>This model uses local values. Testing session expiry, recovery and access logs would require an application with real session handling.</p>
+<h2>Lab files</h2>
+<p>An AI assistant ran these tests offline. The results cover the local examples only. See the <a href="../evidence/extended.json">extended results</a> and <a href="https://ananyaguntur8.github.io/security-notes/posts/access.html">blog post</a>.</p>
 <h2>Reproducible code and recorded output</h2>
 <p>Run <code>python labs/run_labs.py</code> after installing requirements.</p>
 <pre><code class="language-python">def auth():
@@ -35,7 +31,7 @@
   &quot;MFA incomplete session denied&quot;: true
 }
 </code></pre>
-<h2>Reference and further-reading links</h2>
+<h2>Further reading</h2>
 <ul>
 <li><a href="https://portswigger.net/web-security/access-control">https://portswigger.net/web-security/access-control</a></li>
 <li><a href="https://portswigger.net/web-security/authentication">https://portswigger.net/web-security/authentication</a></li>

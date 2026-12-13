@@ -1,22 +1,17 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cryptography &amp; PKI · Security Notes</title><link rel="stylesheet" href="../style.css"><main class="report"><nav class="links"><a href="../experiments.html#cryptography">Try the experiment</a><a href="../experiments.html">All studies</a><a href="../writeups/project-1.pdf">PDF</a></nav><h1>01 | Cryptography &amp; PKI</h1>
-<p>Draft technical report • Original contract due date: September 25, 2026</p>
-<p>Evidence scope: assistant-executed local demonstration, not verified student or platform completion.</p>
-<h2>Problem summary and threat context</h2>
-<p>Cryptographic security depends on the construction as well as the primitive. AES can be secure while an inappropriate mode reveals relationships between plaintext blocks. Public-key systems similarly depend on adequate parameters, padding and authenticated key distribution. The experiments use entirely synthetic messages and deliberately insecure demonstration parameters. The threat model is an observer who can compare ciphertext blocks or alter an encrypted message, not an attacker interacting with an actual service.</p>
-<h2>Experiment design</h2>
-<p>Run the shared lab script and inspect lab-1.json. The first experiment encrypts four identical 16-byte blocks under AES-ECB using a fixed demonstration key. Group the ciphertext into 16-byte blocks and count distinct values. The second experiment encrypts the same message using AES-GCM, changes one ciphertext byte and attempts authenticated decryption. The third performs textbook RSA arithmetic using the tiny primes 61 and 53, public exponent 17 and message integer 42. The private exponent is calculated from the known primes; modular exponentiation verifies recovery. Finally, compare SHA-256 digests of two messages differing in their last character and demonstrate that applying the same XOR mask twice recovers the original input.</p>
-<h2>Results and interpretation</h2>
-<p>The ECB result is four ciphertext blocks but only one unique block. This reveals equality rather than the actual contents of the original block. AES-GCM rejects the altered ciphertext, demonstrating integrity verification. The toy RSA modulus is 3233, ciphertext 2557 and recovered integer 42. These values illustrate the mathematics, not the strength of production RSA. The hash comparison changes 123 of 256 bits; a single sample illustrates diffusion but does not establish a statistical guarantee. XOR reversibility is confirmed, but the experiment does not establish that all XOR-based constructions are insecure.</p>
-<h2>Defender analysis</h2>
-<p>ECB pattern leakage illustrates risky cryptographic design (CWE-327); tiny RSA parameters illustrate inadequate encryption strength (CWE-326). Adopt authenticated encryption such as AES-GCM with a unique nonce per key and use a reviewed library rather than implementing primitives. The all-zero nonce and fixed key are isolated test fixtures, never deployment guidance. Reject failed authentication before processing plaintext. Use appropriately sized RSA keys where RSA is required, with standardized padding such as OAEP for encryption and PSS for signatures. A digest alone provides no sender authentication; use a MAC for shared-key authentication or a verified digital signature for public-key authentication.</p>
-<h2>Detection and production implications</h2>
-<p>Inventory cryptographic call sites and configurations, check for ECB and obsolete algorithms, and include tamper-rejection tests in CI. A repeated ciphertext block can be a useful clue but is not a reliable standalone detector of insecure encryption. PKI validation requires a trusted chain, hostname or identity validation, validity checks and appropriate key usage. Certificate issuance and revocation operations should be monitored separately. Cryptographic errors should be handled consistently to avoid revealing distinctions that can become an oracle.</p>
-<h2>Signature verification and the software supply chain</h2>
-<p>An ephemeral Ed25519 key signed the bytes of “release 1”. The signature verified with the matching public key. Reusing it on “release 2” raised InvalidSignature. This tests message binding. A publisher with valid permissions could still release harmful code.</p>
-<h2>Week 5 reading • Ledger Connect Kit</h2>
-<p>In its <a href="https://www.ledger.com/blog/security-incident-report">incident report</a>, Ledger traced the December 2023 incident to a former employee whose npm permissions survived offboarding. The compromised account allowed a malicious package release. A wallet interface can misrepresent what a user is approving even if the underlying signature mathematics works correctly. A release team should reconcile external registry permissions against current maintainers and review the exact artifact going out.</p>
-<p>CryptoHack records, CyberChef work and a padding-oracle exercise are unverified.</p>
-<p>Run python labs/extended.py for the additional tests. See <a href="../evidence/extended.json">recorded results</a> and the <a href="https://ananyaguntur8.github.io/security-notes/posts/cryptography.html">public summary</a>.</p>
+<p>The message in this experiment is 64 bytes long. It consists of four copies of REPEATED BLOCK!!, including the space and both exclamation marks. Each copy fills one AES block.</p>
+<h2>The repeated block</h2>
+<p>With AES-ECB, the four ciphertext blocks had just one distinct value. An observer could tell where the message repeated. The result depends on alignment, so a lack of duplicates would be weak evidence for ruling out ECB (CWE-327).</p>
+<p>The GCM test asked what happens if a byte changes in transit. It flipped one bit in the first ciphertext byte and kept the original authentication tag. Decryption raised InvalidTag. An application should discard the message at that point. The fixed key and zero nonce make this example repeatable. Reusing a nonce with the same GCM key in a real application would undermine that protection.</p>
+<h2>What the smaller examples show</h2>
+<p>Multiplying 61 by 53 gave an RSA modulus of 3,233. With public exponent 17, the integer 42 encrypted to 2,557 and decrypted back to 42. Both primes were already known to the script. This tiny example illustrates the arithmetic and the problem of inadequate key size (CWE-326). Real applications need a reviewed implementation and appropriate padding, such as OAEP for encryption.</p>
+<p>Changing the last character of “lab message” flipped 123 of 256 SHA-256 output bits in this trial. Anyone who can replace both the message and its digest can recompute that digest. The separate XOR test recovered the original bytes by applying the same mask twice.</p>
+<h2>Who signed the release?</h2>
+<p>The Ed25519 test used a temporary key to sign “release 1”. Verification succeeded for the original and failed for “release 2”. The test supplied the correct public key directly. A recipient getting that key from a certificate would also have to check the issuing chain, identity, validity period and intended use.</p>
+<h2>Ledger Connect Kit</h2>
+<p>Ledger’s <a href="https://www.ledger.com/blog/security-incident-report">December 2023 incident report</a> describes how a former employee retained npm access after leaving. A compromised account then allowed a malicious package release. For a wallet user, the interface explaining a transaction is part of the decision to sign it. For a release team, checking who can publish to the external registry belongs on the same offboarding list as disabling internal accounts.</p>
+<h2>Lab files</h2>
+<p>An AI assistant ran these tests offline. The results cover the local examples only. See the <a href="../evidence/extended.json">extended results</a> and <a href="https://ananyaguntur8.github.io/security-notes/posts/cryptography.html">blog post</a>.</p>
 <h2>Reproducible code and recorded output</h2>
 <p>Run <code>python labs/run_labs.py</code> after installing requirements.</p>
 <pre><code class="language-python">def crypto():
@@ -41,7 +36,7 @@
   &quot;XOR round trip&quot;: true
 }
 </code></pre>
-<h2>Reference and further-reading links</h2>
+<h2>Further reading</h2>
 <ul>
 <li><a href="https://cryptohack.org/">https://cryptohack.org/</a></li>
 <li><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">https://csrc.nist.gov/pubs/sp/800/38/d/final</a></li>
