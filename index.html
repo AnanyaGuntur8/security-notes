@@ -2,23 +2,136 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Notes from a computer security course, with small experiments you can run in your browser.">
-<title>Security Notes</title>
+<meta name="description" content="Five honors contract writeups with lab results, browser experiments, blog posts and presentation slides.">
+<title>Computer Security · CS 419 Honors Contract</title>
 <link rel="stylesheet" href="style.css">
-<header><a class="brand" href="index.html">CS 419</a><nav aria-label="Main"><a href="index.html" aria-current="page">Notes</a><a href="experiments.html">Labs &amp; reports</a><a href="experiments.html#downloads">Downloads</a></nav></header>
+<header><a class="brand" href="index.html">CS 419</a><nav aria-label="Main"><a href="index.html" aria-current="page">Overview</a><a href="experiments.html">Experiments</a><a href="index.html#files">Files</a></nav></header>
+
 <main id="notes">
   <div class="masthead">
-    <h1>Security <em>Notes</em></h1>
-    <p>Six notes on computer security, with short experiments and the lab reports behind them.</p>
+    <div class="meta">CS 419 Honors Contract</div>
+    <h1>Computer <em>Security</em></h1>
+    <p>Five writeups explore how security controls behave under test, from a one-bit change in an encrypted message to a network alert that depends on how you count bytes.</p>
+    <nav class="links" aria-label="Portfolio shortcuts">
+      <a href="reports.zip" download>All five reports (ZIP)</a>
+      <a href="presentation.pdf">Presentation (PDF)</a>
+      <a href="#scope">Contract coverage</a>
+    </nav>
   </div>
-  <section class="entries" aria-label="Course notes">
-    <article><span>Networking</span><div><h2><a href="posts/network.html">One DNS reply, two different ratios</a></h2><p>Counting the headers brings the ratio down from 14.71× to 7.86×.</p></div><a class="lab" href="experiments.html#network" aria-label="Networking lab">Lab</a></article>
-    <article><span>File analysis</span><div><h2><a href="posts/triage.html">A domain name in a file</a></h2><p>A file can contain example.invalid without ever making a request.</p></div><a class="lab" href="experiments.html#triage" aria-label="File analysis lab">Lab</a></article>
-    <article><span>Memory</span><div><h2><a href="posts/memory.html">The ninth byte</a></h2><p>What happens when nine bytes arrive for an eight-byte buffer?</p></div><a class="lab" href="experiments.html#memory" aria-label="Memory lab">Lab</a></article>
-    <article><span>Access control</span><div><h2><a href="posts/access.html">Why a login test needs a successful read</a></h2><p>A grade portal could pass ten of these twelve checks by locking everyone out.</p></div><a class="lab" href="experiments.html#access" aria-label="Access control lab">Lab</a></article>
-    <article><span>Cryptography</span><div><h2><a href="posts/cryptography.html">What ECB gives away</a></h2><p>The same 16 bytes appear four times. You can tell even after encryption.</p></div><a class="lab" href="experiments.html#cryptography" aria-label="Cryptography lab">Lab</a></article>
-    <article><span>Linux</span><div><h2><a href="posts/linux-command-line.html">Starting with the Linux command line</a></h2><p>A short practice session on SSH, hidden files, and filenames with spaces.</p></div></article>
+  <section class="entries" aria-label="Honors contract writeups">
+    <article id="report-1">
+      <span>Writeup 1</span>
+      <div>
+        <h2><a href="writeups/project-1.html">Cryptography &amp; signatures</a></h2>
+        <p>Four identical blocks stayed identical after AES-ECB encryption. In a separate AES-GCM test, changing a single bit caused verification to fail.</p>
+        <nav class="links" aria-label="Writeup 1 materials">
+          <a href="writeups/project-1.html">Read report</a>
+          <a href="writeups/project-1.pdf">PDF</a>
+          <a href="experiments.html#cryptography">Try experiment</a>
+          <a href="posts/cryptography.html">Blog post</a>
+        </nav>
+        <details>
+          <summary>Evidence and limitations</summary>
+          <p>The Python study also checked an Ed25519 signature against two release labels. Only the original verified. The report connects that result to the Ledger Connect Kit incident.</p>
+          <p>CryptoHack and CyberChef work is undocumented.</p>
+          <div class="links"><a href="evidence/lab-1.json">Lab 1 results</a> <a href="evidence/extended.json">Extended results</a></div>
+        </details>
+      </div>
+    </article>
+    <article id="report-2">
+      <span>Writeup 2</span>
+      <div>
+        <h2><a href="writeups/project-2.html">Authentication &amp; access control</a></h2>
+        <p>A model of a student portal tested 12 combinations of identity, record owner and MFA status. Only the two verified owners could read their own records.</p>
+        <nav class="links" aria-label="Writeup 2 materials">
+          <a href="writeups/project-2.html">Read report</a>
+          <a href="writeups/project-2.pdf">PDF</a>
+          <a href="experiments.html#access">Try experiment</a>
+          <a href="posts/access.html">Blog post</a>
+        </nav>
+        <details>
+          <summary>Evidence and limitations</summary>
+          <p>The original lookup returned Bob’s record to Alice. The corrected lookup denied that request and still let Alice read her own record. A separate password storage test compared two scrypt salts.</p>
+          <p>The model covers local policy decisions. Password tool exercises and PortSwigger labs are undocumented.</p>
+          <div class="links"><a href="evidence/lab-2.json">Lab 2 results</a> <a href="evidence/extended.json">Extended results</a></div>
+        </details>
+      </div>
+    </article>
+    <article id="report-3">
+      <span>Writeup 3</span>
+      <div>
+        <h2><a href="writeups/project-3.html">Memory safety &amp; side channels</a></h2>
+        <p>A 12-byte write overwrote four bytes beyond an eight-byte buffer in a Python model. With a length check, eight bytes fit and nine left the buffer untouched.</p>
+        <nav class="links" aria-label="Writeup 3 materials">
+          <a href="writeups/project-3.html">Read report</a>
+          <a href="writeups/project-3.pdf">PDF</a>
+          <a href="experiments.html#memory">Try experiment</a>
+          <a href="posts/memory.html">Blog post</a>
+        </nav>
+        <details>
+          <summary>Evidence and limitations</summary>
+          <p>The report compares bounds checks with stack canaries, ASLR, DEP and control-flow integrity. Its Spectre reading notes explain why the simulated timing data cannot establish hardware leakage.</p>
+          <p>Binary challenges, debugger sessions and Ghidra work are undocumented.</p>
+          <div class="links"><a href="evidence/lab-3.json">Lab 3 results</a> <a href="evidence/extended.json">Extended results</a></div>
+        </details>
+      </div>
+    </article>
+    <article id="report-4">
+      <span>Writeup 4</span>
+      <div>
+        <h2><a href="writeups/project-4.html">Command handling &amp; file analysis</a></h2>
+        <p>A parser treated one filename as two actions. A separate inspection of a Windows launcher found six sections and two imported libraries without running the file.</p>
+        <nav class="links" aria-label="Writeup 4 materials">
+          <a href="writeups/project-4.html">Read report</a>
+          <a href="writeups/project-4.pdf">PDF</a>
+          <a href="experiments.html#triage">Try experiment</a>
+          <a href="posts/triage.html">Blog post</a>
+        </nav>
+        <details>
+          <summary>Evidence and limitations</summary>
+          <p>The filename allowlist rejected the compound input. For the launcher, both strings and the PE import table identified KERNEL32.dll and SHLWAPI.dll. The report also covers Linux and Android isolation.</p>
+          <p>DVWA, PortSwigger and Ghidra exercises are undocumented.</p>
+          <div class="links"><a href="evidence/lab-4.json">Lab 4 results</a> <a href="evidence/extended.json">Extended results</a></div>
+        </details>
+      </div>
+    </article>
+    <article id="report-5">
+      <span>Writeup 5</span>
+      <div>
+        <h2><a href="writeups/project-5.html">Network security &amp; capstone design</a></h2>
+        <p>Counting headers changed the DNS response ratio from 14.71× to 7.86×. The same two packets fell on opposite sides of a 10× alert threshold.</p>
+        <nav class="links" aria-label="Writeup 5 materials">
+          <a href="writeups/project-5.html">Read report</a>
+          <a href="writeups/project-5.pdf">PDF</a>
+          <a href="experiments.html#network">Try experiment</a>
+          <a href="posts/network.html">Blog post</a>
+        </nav>
+        <details>
+          <summary>Evidence and limitations</summary>
+          <p>Scapy generated the DNS pair and tcpdump checked the sizes. An in-memory TLS 1.3 handshake and a document service design review connect transport security to the earlier authorization and integrity tests.</p>
+          <p>The design review uses independent local tests. Wireshark, service inventory and the required HackTheBox or TryHackMe box are undocumented.</p>
+          <div class="links"><a href="evidence/lab-5.json">Lab 5 results</a> <a href="evidence/extended.json">Extended results</a> <a href="evidence/offline-dns.pcap">DNS capture</a> <a href="evidence/tcpdump.txt">tcpdump output</a></div>
+        </details>
+      </div>
+    </article>
+
+  </section>
+  <section id="scope" class="support">
+    <h2>Contract coverage</h2>
+    <div>
+      <p><strong>Documented here</strong> are five technical writeups, five interactive examples, the corresponding blog posts and a <a href="posts/linux-command-line.html">Linux warm-up</a>. An AI assistant ran the offline Python tests. Each writeup links to the recorded output.</p>
+      <p><strong>Still unverified</strong> are the external challenge sets, the required capstone box, faculty meetings, presentation delivery and reader feedback. The <a href="presentation.pdf">slides</a> are available. The public record covers publication only.</p>
+    </div>
+  </section>
+  <section id="files" class="support">
+    <h2>Files</h2>
+    <div>
+      <a href="reports.zip" download>Five PDF writeups (ZIP)</a>
+      <a href="presentation.pdf">Presentation slides (PDF)</a>
+      <a href="experiments.zip" download>Python scripts, results and DNS capture (ZIP)</a>
+      <a href="experiments.html#downloads">How to run the experiments</a>
+    </div>
   </section>
 </main>
-<footer>Computer Security <a href="experiments.zip" download>Lab files (.zip)</a></footer>
+<footer>Computer Security <a href="#notes">Back to top</a></footer>
 </html>

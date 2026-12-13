@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A domain name in a file · Security Notes</title><link rel="stylesheet" href="../style.css">
-<header><a class="brand" href="../index.html">Security Notes</a><nav aria-label="Main"><a href="../index.html" aria-current="page">Notes</a><a href="../experiments.html">Labs &amp; reports</a><a href="../experiments.html#downloads">Downloads</a></nav></header>
+<header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header>
 <main><article class="post"><div class="meta">File analysis</div><h1>A domain name in a file</h1>
 <p>It takes very little to make a file look interesting in a string search. This sample contains the letters <code>MZ</code>, some zero bytes, <code>LAB_MARKER</code> and <code>example.invalid</code>. That’s the entire file.</p>
 <p>Set the minimum string length to 11 in the demo. The marker disappears and the domain stays. If that filtered list were all you had, you’d miss the clearest hint that somebody made the file for a lab.</p>
@@ -9,4 +9,4 @@
 <p><a href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format">Microsoft PE format</a></p>
 <nav class="links"><a href="../experiments.html#triage">Try the experiment</a><a href="../writeups/project-4.html">Read report</a><a href="../writeups/project-4.pdf">PDF</a></nav><hr><p><small>Lab note · An AI assistant ran the Python examples offline with test data.</small></p>
 </article></main>
-<footer>Computer Security <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>
+<footer><a href="../index.html#report-4">Back to writeup 4</a> <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>

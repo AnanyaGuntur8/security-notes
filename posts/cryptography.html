@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What ECB gives away · Security Notes</title><link rel="stylesheet" href="../style.css">
-<header><a class="brand" href="../index.html">Security Notes</a><nav aria-label="Main"><a href="../index.html" aria-current="page">Notes</a><a href="../experiments.html">Labs &amp; reports</a><a href="../experiments.html#downloads">Downloads</a></nav></header>
+<header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header>
 <main><article class="post"><div class="meta">Cryptography</div><h1>What ECB gives away</h1>
 <p>Count the characters in <code>REPEATED BLOCK!!</code>, including the space. There are 16. In ASCII that’s exactly one AES block, which makes the two exclamation marks surprisingly useful.</p>
 <p>Put four copies side by side and encrypt them in ECB mode. Split the result back into 16-byte pieces. All four match. Someone who only has the ciphertext can spot the repetition without knowing a single letter of the message.</p>
@@ -9,4 +9,4 @@
 <p><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST guide to GCM</a></p>
 <nav class="links"><a href="../experiments.html#cryptography">Try the experiment</a><a href="../writeups/project-1.html">Read report</a><a href="../writeups/project-1.pdf">PDF</a></nav><hr><p><small>Lab note · An AI assistant ran the Python examples offline with test data.</small></p>
 </article></main>
-<footer>Computer Security <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>
+<footer><a href="../index.html#report-1">Back to writeup 1</a> <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>
