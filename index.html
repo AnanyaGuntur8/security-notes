@@ -65,18 +65,19 @@
     <article id="report-3">
       <span>Writeup 3</span>
       <div>
-        <h2><a href="writeups/project-3.html">Memory safety &amp; side channels</a></h2>
-        <p>The buffer had space for 8 bytes and the input contained 12. I could tell exactly where the extra 4 bytes went because they changed the first 4 letters of the word after the buffer.</p>
+        <h2><a href="writeups/project-3.html">Memory Corruption and Side-Channel Attacks</a></h2>
+        <p>Twelve bytes went into a space reserved for eight. Four bytes of the marker were overwritten, but only three characters looked different.</p>
         <nav class="links" aria-label="Writeup 3 materials">
           <a href="writeups/project-3.html">Read report</a>
           <a href="writeups/project-3.pdf">PDF</a>
+          <a href="writeups/project-3.html#section-4">Results</a>
           <a href="experiments.html#memory">Try experiment</a>
           <a href="posts/memory.html">Blog post</a>
         </nav>
         <details>
           <summary>What the results show</summary>
           <p>With the length check, 8 bytes fit exactly. When the input was 9 bytes long, all 8 spaces stayed empty. The timing values in the second example were made up for the comparison.</p>
-          <p>This was a Python model. There aren’t any binary challenge, debugger or Ghidra results included.</p>
+          <p>The report separates the Python model from self-reported pwn.college work and published processor research.</p>
           <div class="links"><a href="evidence/lab-3.json">Lab 3 results</a> <a href="evidence/extended.json">Extended results</a></div>
         </details>
       </div>
