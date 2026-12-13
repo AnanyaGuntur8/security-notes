@@ -1,47 +1,25 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memory corruption and side channels · Security Notes</title><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header><main class="report"><div class="meta">Lab report 3</div><h1>Memory Corruption and Side-Channel Attacks</h1>
 <nav class="links"><a href="project-3.pdf">Open PDF</a><a href="#section-4">Results</a><a href="#section-6">CWE analysis</a><a href="../experiments.html#memory">Try experiment</a><a href="../posts/memory.html">Blog post</a></nav>
-<details><summary>Jump to a section</summary><a href="#section-1">1. Introduction</a><a href="#section-2">2. Practical work and publication limits</a><a href="#section-3">3. Methodology and tools</a><a href="#section-4">4. Technical analysis</a><a href="#section-5">5. Comparing defensive controls</a><a href="#section-6">6. Defender analysis and CWE classifications</a><a href="#section-7">7. Reflection and connection to class</a><a href="#section-8">8. Conclusion</a><a href="#section-9">9. Evidence and disclosure</a><a href="#section-10">10. References</a></details>
+<details><summary>Jump to a section</summary><a href="#section-1">1. Introduction</a><a href="#section-2">2. My pwn.college work</a><a href="#section-3">3. How the tests were set up</a><a href="#section-4">4. Technical analysis</a><a href="#section-5">5. Comparing defensive controls</a><a href="#section-6">6. Defender analysis and CWE classifications</a><a href="#section-7">7. Reflection and connection to class</a><a href="#section-8">8. Conclusion</a><a href="#section-9">9. Evidence and disclosure</a><a href="#section-10">10. References</a></details>
 <p><strong>A Capture-the-Flag Security Analysis</strong></p>
 <p><strong>Ananya Guntur</strong> · Rutgers University · Computer Security (01:198:419)</p>
 <p>Professor Paul Krzyzanowski · Honors Contract, Report 3</p>
 <h2 id="section-1">1. Introduction</h2>
-<p>I expected four letters to change when twelve bytes went into a space reserved for eight. Only three looked different. The program had written an A over a byte that already contained an A. Looking at the final text alone made the write seem smaller than it was.</p>
-<p>That discrepancy gave me a question to carry into the second half of this report. What can I infer about a computation from the evidence it leaves behind? A memory overwrite can change a neighboring value. A side channel can reveal information even when the program returns exactly the value it should.</p>
-<h2 id="section-2">2. Practical work and publication limits</h2>
-<p>I completed the memory corruption and binary exploitation challenges for this module on pwn.college. Completion is self-reported. In keeping with the <a href="https://pwn.college/register">platform’s ground rules</a>, I have kept the challenge solutions, flags and private records out of this report. The examples below use an independent Python model and published research.</p>
-<h2 id="section-3">3. Methodology and tools</h2>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Source</th>
-<th>Question it can answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Python byte array</td>
-<td>Which positions change when a copy crosses the boundary between two fields?</td>
-</tr>
-<tr>
-<td>Boundary tests</td>
-<td>Does the program accept an exact fit and reject an oversized input without writing any part of it?</td>
-</tr>
-<tr>
-<td>Synthetic timing values</td>
-<td>Can a single cutoff distinguish two deliberately separated groups of numbers?</td>
-</tr>
-<tr>
-<td>Spectre and Meltdown papers</td>
-<td>What kind of evidence would support a claim about information leakage on a processor?</td>
-</tr>
-</tbody>
-</table></div>
-<p>An AI assistant ran the local examples and helped prepare the report. The byte array stays inside Python’s allocated storage throughout the test. Its internal boundary models a programming error without corrupting a running process.</p>
+<p>The buffer had room for eight bytes. When the program copied twelve A’s into it, I expected four letters in the next field to change. But comparing “GUARD!!!” with “AAAAD!!!” only gave me three differences.</p>
+<p>The A in the middle of GUARD was easy to overlook. The program had written another A in the same spot. I could figure that out because I knew what went into the buffer and how many bytes the program copied.</p>
+<p>The second part of the lab dealt with timing. Here the program could give the same answer twice, but one response might take longer than the other. I used a small set of sample numbers to see how much I could tell from that difference.</p>
+<h2 id="section-2">2. My pwn.college work</h2>
+<p>I completed the memory corruption and binary exploitation exercises for this module on pwn.college. I’m reporting that work separately from the examples below. The <a href="https://pwn.college/register">pwn.college ground rules</a> ask students to keep solutions private, so I’ve left out the flags and walkthroughs.</p>
+<h2 id="section-3">3. How the tests were set up</h2>
+<p>The Python example used one sixteen-byte array. The first eight bytes held the input. The next eight spelled GUARD!!! so I could see if the copy went too far. Python had room for all twelve bytes in the array, which is why the copy could finish even though it crossed the boundary I cared about.</p>
+<p>The checked version started with a fresh array for each input. I compared the bytes on both sides of the boundary after each test. That let me tell the difference between a program that rejected an oversized input and one that kept as much of it as would fit.</p>
+<p>For the timing example, I compared two groups of five numbers with the cache behavior described in the Spectre and Meltdown papers. The numbers were chosen for the exercise. I didn’t measure my computer’s cache.</p>
+<p>An AI assistant ran the Python examples and helped me prepare this report.</p>
 <hr />
 <h2 id="section-4">4. Technical analysis</h2>
 <h3>4.1 Stack buffers and the eight-byte boundary</h3>
-<p>A stack-based buffer overflow occurs when a write extends beyond a buffer allocated on the stack. The effect depends on the data next to that buffer. I used a visible marker in a Python array so I could track a change to neighboring data without making assumptions about a particular compiler’s stack layout.</p>
-<p>The array contained sixteen bytes. I reserved the first eight for input and put GUARD!!! in the next eight. Each dot below represents an unused byte. The unchecked copy wrote twelve A characters starting at the first position.</p>
+<p>In a stack buffer overflow, a program writes past the end of a buffer on the stack. What gets damaged depends on what’s next to it. In the Python model I knew exactly what came next because the marker started at byte nine. The model doesn’t reproduce a processor’s stack layout.</p>
+<p>Each dot marks a spot the copy left untouched. The unchecked test used A’s. The shorter boundary tests used lowercase x’s.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -90,38 +68,18 @@
 </tr>
 </tbody>
 </table></div>
-<p>The first four marker positions originally held G, U, A and R. All four received A. Only G, U and R visibly changed. Counting differences would therefore understate the number of positions written.</p>
-<p>The nine-byte test answered a second question. An unchanged marker would be consistent with either rejecting the input or copying just the first eight bytes. All eight dots survived, so the function rejected the entire input. The exact-fit case shows that the check still allows a legitimate eight-byte write.</p>
+<p>The nine-byte row tells me the most about the fix. If the program had kept the first eight x’s and dropped the last one, the marker would still say GUARD!!!. I had to look at the dots to see that the program hadn’t copied anything.</p>
+<p>The eight-byte row matters for a different reason. A check that rejected every input of eight bytes or more would have protected the marker in every test. It would also have thrown away a perfectly good input. The row of eight x’s shows that the exact fit worked.</p>
 <h3>4.2 Return-oriented programming</h3>
-<p>An overwrite can affect ordinary data or information that guides execution. Return-oriented programming is a code-reuse technique that can redirect execution through instructions already present in a program. This distinction matters when evaluating a defense that blocks execution from data pages. That defense can work as designed while leaving existing executable code available. The marker test establishes a data overwrite only.</p>
+<p>In this example the extra bytes changed a word. In a program written in C, an overwrite could also damage a saved return address, which tells the processor where to continue after a function finishes.</p>
+<p>Return-oriented programming helped me understand a limitation of non-executable memory. A program can reuse instructions already in executable memory even when it can’t run code from a data page. Nothing in the marker experiment shows that execution changed paths.</p>
 <hr />
 <h3>4.3 Binary analysis and reverse engineering</h3>
-<p>I would use static analysis to identify the rule a program appears to enforce and dynamic analysis to check what happened in a particular run. A debugger snapshot of the final marker would have missed the write that preserved the existing A. That is why I would also record the copy length and the destination range.</p>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Evidence I would look for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Static analysis with Ghidra</td>
-<td>A length check on every path that reaches the copy, using the destination’s actual capacity.</td>
-</tr>
-<tr>
-<td>Dynamic analysis with GDB and pwndbg</td>
-<td>The input length, the bytes before and after the operation, and whether a rejected request changed any state.</td>
-</tr>
-<tr>
-<td>Register and control-flow inspection</td>
-<td>Agreement between the runtime values and the branch the program was expected to take.</td>
-</tr>
-</tbody>
-</table></div>
-<p>These are review methods. The measured results here come from the Python model. ROP Emporium’s ret2win and split exercises are additional study resources.</p>
+<p>If I were reviewing a compiled version of the copy function, I’d start by looking for the number it uses as the limit. A comparison against sixteen would look like a length check and still allow the original mistake. The destination field holds eight bytes, even though the whole record holds sixteen.</p>
+<p>In Ghidra I’d look at which paths reach the copy. In GDB with pwndbg I’d compare the length and destination at runtime with the bytes left in the record. The question I’d want the debugger to answer is whether the nine-byte case ever reached the copy.</p>
+<p>That’s how I’d follow up on the Python example. I don’t have debugger output or results for ROP Emporium’s ret2win and split exercises to include here.</p>
 <h3>4.4 Timing as a side channel</h3>
-<p>A routine can return the same public response for two inputs while taking different amounts of time. If the difference depends on a secret and persists in the presence of noise, timing can disclose information that the response itself conceals.</p>
+<p>A cache hit means the processor already has the data it needs in the cache. A miss can take longer because the processor has to fetch it from elsewhere. For that difference to reveal private information, the timing would have to depend on something secret that an observer could infer.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -143,12 +101,13 @@
 </tr>
 </tbody>
 </table></div>
-<p>The example cutoff of 75 separates all ten values. The largest value in the first group is 44 and the smallest in the second is 109. Any cutoff strictly between them would separate these samples equally well. There is no reason to treat 75 as a hardware threshold.</p>
+<p>The script uses 75 as the dividing line. I checked the two values closest to it. The slowest example hit was 44 and the fastest example miss was 109. I could have picked 50 or 100 and gotten exactly the same result. With such a wide gap, these numbers tell me very little about how to choose a cutoff for real measurements.</p>
 <h3>4.5 Spectre and Meltdown</h3>
-<p>In Spectre, a processor can transiently follow a mispredicted path. In the example in Listing 1 of the paper, a later correction discards the architectural result, yet a cache effect can remain. Meltdown showed that certain affected processors could transiently use data from a privileged access before the fault took effect. Both studies connected a residual hardware effect to information disclosure. The synthetic numbers here demonstrate only the comparison step.</p>
+<p>What stood out to me in Listing 1 of the Spectre paper was that the code already had a bounds check. A processor can predict the outcome of that check and start work before it knows whether the prediction was right. When it discards the work from a wrong prediction, a change in the cache can remain.</p>
+<p>The original Meltdown paper describes a different case. On affected processors, a faulting access could briefly make privileged data available to later instructions before the fault took effect. In both papers, the authors looked at what was still observable after the processor discarded the result.</p>
 <hr />
 <h2 id="section-5">5. Comparing defensive controls</h2>
-<p>I used the eight-byte example to ask when each defense could intervene. A length check can reject the copy before it starts. A stack canary might detect a change later if the write reaches it. The distinction matters because neighboring application data can be damaged before a check runs.</p>
+<p>GUARD!!! sounds like a stack canary, but the Python program never checked it before returning. It was there for me to read afterward. With a stack canary, the program compares the stored value with the expected one before the function returns. An overwrite that leaves the canary intact can go undetected.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -200,11 +159,12 @@
 </tr>
 </tbody>
 </table></div>
-<p>For the model, validating the length before modifying either field directly addresses the observed error. I would retain the seven-, eight- and nine-byte tests as regression checks. The first two should preserve valid behavior. The last should leave the entire record unchanged.</p>
-<p>For side channels, the relevant control depends on what an observer can measure. A cryptographic routine should use a reviewed constant-time implementation where appropriate. On affected systems, kernel page-table isolation addresses the original Meltdown exposure. Spectre defenses vary by processor and variant, so a general recommendation to enable one barrier everywhere would be too broad.</p>
+<p>For this particular bug, I’d keep the length check and the three tests around the limit. Moving the array to a different address would still leave the marker eight bytes from the start. Marking the page non-executable would still allow a write. Neither change would have saved the word GUARD!!!.</p>
+<p>Timing needs a different kind of review. For example, when a cryptographic routine handles a secret, I’d want a reviewed implementation whose running time doesn’t depend on the secret. A check on input length alone can’t tell me that.</p>
+<p>The processor also matters. Kernel page-table isolation addresses the original Meltdown exposure on affected systems. With Spectre, the appropriate protection depends on which processor and which variant are involved.</p>
 <hr />
 <h2 id="section-6">6. Defender analysis and CWE classifications</h2>
-<p>I used the MITRE definitions to distinguish the modeled write from related risks. The first row describes the behavior represented by the example. The remaining rows are review categories, with no claim that the Python program exhibited those weaknesses.</p>
+<p>I’d classify the error modeled in the first test as an out-of-bounds write. Calling it a stack overflow would add a detail I can’t establish from a Python array. The rest of the table lists the questions I’d ask before applying a more specific or different classification.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -252,11 +212,11 @@
 </tbody>
 </table></div>
 <h2 id="section-7">7. Reflection and connection to class</h2>
-<p>The most useful comparison was between two results that looked reassuring. One marker byte still contained A after being overwritten. The timing groups separated perfectly because the inputs were chosen that way. In both cases, I needed to know how the observation was produced before I could say what it meant.</p>
+<p>The dot that disappeared between seven and eight bytes ended up being as useful as the letters that changed in GUARD!!!. It showed me exactly how much space was left. If I were writing this test again, I’d check the contents of the entire record after each copy. A single pass or fail result for the marker would miss the difference between truncating an input and rejecting it.</p>
 <h2 id="section-8">8. Conclusion</h2>
-<p>The checked copy accepted the exact fit and rejected oversized input before changing any bytes. The timing example showed that two groups could be distinguished. Establishing a processor leak would require real measurements, controls for noise and a demonstrated relationship to sensitive data.</p>
+<p>Eight bytes fit. Nine left the whole record untouched. Those are the two results I’d want to preserve if the copy function changed. For the timing exercise, I’d need actual measurements, including cases where the two groups overlap, before I could draw a conclusion about a processor.</p>
 <h2 id="section-9">9. Evidence and disclosure</h2>
-<p>The <a href="../evidence/lab-3.json">model results</a> and <a href="../evidence/extended.json">boundary cases</a> are public. Private completion records may be shared with the instructor where permitted. I make no claim of a specific challenge count, debugger capture, ROP Emporium completion or hardware proof of concept.</p>
+<p>The <a href="../evidence/lab-3.json">original results</a> include the marker and the timing averages. The <a href="../evidence/extended.json">boundary tests</a> are under “bounds.” Each row gives the input length, the final buffer and the marker. My pwn.college completion is self-reported, and any permitted records can be shared privately with the instructor.</p>
 <h2 id="section-10">10. References</h2>
 <p><a href="https://spectreattack.com/spectre.pdf">The Spectre paper, Listing 1 and Appendix A</a> · <a href="https://meltdownattack.com/meltdown.pdf">Meltdown</a> · <a href="https://pwn.college/">pwn.college</a> · <a href="https://ropemporium.com/">ROP Emporium</a> · <a href="https://www.gnu.org/software/gdb/">GDB</a> · <a href="https://pwndbg.re/">pwndbg</a> · <a href="https://github.com/NationalSecurityAgency/ghidra">Ghidra</a> · <a href="https://cwe.mitre.org/">MITRE CWE</a></p></main>
 <footer><a href="../index.html#report-3">Back to writeup 3</a> <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>
