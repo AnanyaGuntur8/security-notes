@@ -11,11 +11,11 @@
   <div class="masthead">
     <div class="meta">CS 419 Honors Contract</div>
     <h1>Computer <em>Security</em></h1>
-    <p>Five writeups explore how security controls behave under test, from a one-bit change in an encrypted message to a network alert that depends on how you count bytes.</p>
+    <p>For my honors contract I wanted to see how the things we learned in computer security actually worked. I put together 5 writeups explaining what each experiment was testing, what changed and what the results mean.</p>
     <nav class="links" aria-label="Portfolio shortcuts">
       <a href="reports.zip" download>All five reports (ZIP)</a>
       <a href="presentation.pdf">Presentation (PDF)</a>
-      <a href="#scope">Contract coverage</a>
+      <a href="#scope">About the experiments</a>
     </nav>
   </div>
   <section class="entries" aria-label="Honors contract writeups">
@@ -23,7 +23,7 @@
       <span>Writeup 1</span>
       <div>
         <h2><a href="writeups/project-1.html">Cryptography &amp; signatures</a></h2>
-        <p>Four identical blocks stayed identical after AES-ECB encryption. In a separate AES-GCM test, changing a single bit caused verification to fail.</p>
+        <p>For my first writeup I wanted to see if you could tell that part of a message repeated even after it was encrypted. All 4 encrypted blocks matched when the script used ECB.</p>
         <nav class="links" aria-label="Writeup 1 materials">
           <a href="writeups/project-1.html">Read report</a>
           <a href="writeups/project-1.pdf">PDF</a>
@@ -31,9 +31,9 @@
           <a href="posts/cryptography.html">Blog post</a>
         </nav>
         <details>
-          <summary>Evidence and limitations</summary>
-          <p>The Python study also checked an Ed25519 signature against two release labels. Only the original verified. The report connects that result to the Ledger Connect Kit incident.</p>
-          <p>CryptoHack and CyberChef work is undocumented.</p>
+          <summary>What the results show</summary>
+          <p>Changing one bit in the GCM test caused decryption to fail. For the signature test, changing “release 1” to “release 2” was enough for the original signature to fail as well.</p>
+          <p>The results here are from the Python examples. I don’t have CryptoHack or CyberChef results included.</p>
           <div class="links"><a href="evidence/lab-1.json">Lab 1 results</a> <a href="evidence/extended.json">Extended results</a></div>
         </details>
       </div>
@@ -42,7 +42,7 @@
       <span>Writeup 2</span>
       <div>
         <h2><a href="writeups/project-2.html">Authentication &amp; access control</a></h2>
-        <p>A model of a student portal tested 12 combinations of identity, record owner and MFA status. Only the two verified owners could read their own records.</p>
+        <p>If Alice is logged in, can she still open Bob’s record? In the first test she could. Once the program checked who owned the record, she could only open her own.</p>
         <nav class="links" aria-label="Writeup 2 materials">
           <a href="writeups/project-2.html">Read report</a>
           <a href="writeups/project-2.pdf">PDF</a>
@@ -50,9 +50,9 @@
           <a href="posts/access.html">Blog post</a>
         </nav>
         <details>
-          <summary>Evidence and limitations</summary>
-          <p>The original lookup returned Bob’s record to Alice. The corrected lookup denied that request and still let Alice read her own record. A separate password storage test compared two scrypt salts.</p>
-          <p>The model covers local policy decisions. Password tool exercises and PortSwigger labs are undocumented.</p>
+          <summary>What the results show</summary>
+          <p>Out of 12 cases only 2 passed. In both cases the person completed MFA and requested their own record. I also compared the results for the same password with two different salts.</p>
+          <p>The users and records are examples. The files don’t include the password tool or PortSwigger exercises.</p>
           <div class="links"><a href="evidence/lab-2.json">Lab 2 results</a> <a href="evidence/extended.json">Extended results</a></div>
         </details>
       </div>
@@ -61,7 +61,7 @@
       <span>Writeup 3</span>
       <div>
         <h2><a href="writeups/project-3.html">Memory safety &amp; side channels</a></h2>
-        <p>A 12-byte write overwrote four bytes beyond an eight-byte buffer in a Python model. With a length check, eight bytes fit and nine left the buffer untouched.</p>
+        <p>The buffer had space for 8 bytes and the input contained 12. I could tell exactly where the extra 4 bytes went because they changed the first 4 letters of the word after the buffer.</p>
         <nav class="links" aria-label="Writeup 3 materials">
           <a href="writeups/project-3.html">Read report</a>
           <a href="writeups/project-3.pdf">PDF</a>
@@ -69,9 +69,9 @@
           <a href="posts/memory.html">Blog post</a>
         </nav>
         <details>
-          <summary>Evidence and limitations</summary>
-          <p>The report compares bounds checks with stack canaries, ASLR, DEP and control-flow integrity. Its Spectre reading notes explain why the simulated timing data cannot establish hardware leakage.</p>
-          <p>Binary challenges, debugger sessions and Ghidra work are undocumented.</p>
+          <summary>What the results show</summary>
+          <p>With the length check, 8 bytes fit exactly. When the input was 9 bytes long, all 8 spaces stayed empty. The timing values in the second example were made up for the comparison.</p>
+          <p>This was a Python model. There aren’t any binary challenge, debugger or Ghidra results included.</p>
           <div class="links"><a href="evidence/lab-3.json">Lab 3 results</a> <a href="evidence/extended.json">Extended results</a></div>
         </details>
       </div>
@@ -80,7 +80,7 @@
       <span>Writeup 4</span>
       <div>
         <h2><a href="writeups/project-4.html">Command handling &amp; file analysis</a></h2>
-        <p>A parser treated one filename as two actions. A separate inspection of a Windows launcher found six sections and two imported libraries without running the file.</p>
+        <p>For this writeup I looked at how a program reads a filename and what you can actually tell from the strings inside a file. One sample had a website address in it even though the file couldn’t run.</p>
         <nav class="links" aria-label="Writeup 4 materials">
           <a href="writeups/project-4.html">Read report</a>
           <a href="writeups/project-4.pdf">PDF</a>
@@ -88,9 +88,9 @@
           <a href="posts/triage.html">Blog post</a>
         </nav>
         <details>
-          <summary>Evidence and limitations</summary>
-          <p>The filename allowlist rejected the compound input. For the launcher, both strings and the PE import table identified KERNEL32.dll and SHLWAPI.dll. The report also covers Linux and Android isolation.</p>
-          <p>DVWA, PortSwigger and Ghidra exercises are undocumented.</p>
+          <summary>What the results show</summary>
+          <p>The program accepted report.txt by itself. It rejected the input with a second action added to it. For the Windows file, the same 2 library names showed up in the strings and the import table.</p>
+          <p>Neither file was run. The results don’t include DVWA, PortSwigger or Ghidra exercises.</p>
           <div class="links"><a href="evidence/lab-4.json">Lab 4 results</a> <a href="evidence/extended.json">Extended results</a></div>
         </details>
       </div>
@@ -99,7 +99,7 @@
       <span>Writeup 5</span>
       <div>
         <h2><a href="writeups/project-5.html">Network security &amp; capstone design</a></h2>
-        <p>Counting headers changed the DNS response ratio from 14.71× to 7.86×. The same two packets fell on opposite sides of a 10× alert threshold.</p>
+        <p>For the same two DNS packets I got a ratio of 14.71 using just the data and 7.86 including the headers. This changed whether the example flagged the response.</p>
         <nav class="links" aria-label="Writeup 5 materials">
           <a href="writeups/project-5.html">Read report</a>
           <a href="writeups/project-5.pdf">PDF</a>
@@ -107,9 +107,9 @@
           <a href="posts/network.html">Blog post</a>
         </nav>
         <details>
-          <summary>Evidence and limitations</summary>
-          <p>Scapy generated the DNS pair and tcpdump checked the sizes. An in-memory TLS 1.3 handshake and a document service design review connect transport security to the earlier authorization and integrity tests.</p>
-          <p>The design review uses independent local tests. Wireshark, service inventory and the required HackTheBox or TryHackMe box are undocumented.</p>
+          <summary>What the results show</summary>
+          <p>Scapy created the packets and tcpdump showed the number of bytes in each one. For the capstone design I used the example of someone connecting to the right server but asking for another person’s file.</p>
+          <p>The network checks ran separately. The files don’t include a Wireshark session, a service inventory or a completed HackTheBox or TryHackMe box.</p>
           <div class="links"><a href="evidence/lab-5.json">Lab 5 results</a> <a href="evidence/extended.json">Extended results</a> <a href="evidence/offline-dns.pcap">DNS capture</a> <a href="evidence/tcpdump.txt">tcpdump output</a></div>
         </details>
       </div>
@@ -117,10 +117,10 @@
 
   </section>
   <section id="scope" class="support">
-    <h2>Contract coverage</h2>
+    <h2>About the experiments</h2>
     <div>
-      <p><strong>Documented here</strong> are five technical writeups, five interactive examples, the corresponding blog posts and a <a href="posts/linux-command-line.html">Linux warm-up</a>. An AI assistant ran the offline Python tests. Each writeup links to the recorded output.</p>
-      <p><strong>Still unverified</strong> are the external challenge sets, the required capstone box, faculty meetings, presentation delivery and reader feedback. The <a href="presentation.pdf">slides</a> are available. The public record covers publication only.</p>
+      <p>Each writeup has a blog post and an example you can try. I also included my <a href="posts/linux-command-line.html">Linux notes</a>. An AI assistant ran the Python experiments offline and saved the results in the evidence folder.</p>
+      <p>The <a href="presentation.pdf">slides</a> and blog posts are available here. The files don’t document the external challenges, capstone box, faculty meetings, presentation delivery or reader feedback.</p>
     </div>
   </section>
   <section id="files" class="support">

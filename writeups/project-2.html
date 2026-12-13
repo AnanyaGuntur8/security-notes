@@ -1,19 +1,20 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authentication &amp; Access Control · Security Notes</title><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header><main class="report"><div class="meta">Lab report 2</div><h1>Authentication &amp; Access Control</h1><nav class="links"><a href="../experiments.html#access">Try the experiment</a><a href="../writeups/project-2.pdf">Download PDF</a></nav>
-<p>Alice requested record 2. The first lookup returned “synthetic B”, Bob’s record. The function had enough information to find the record and never asked who owned it.</p>
-<h2>The smallest useful regression test</h2>
-<p>The revised lookup compared the record owner with the signed-in user. It denied Alice’s request for record 2 and returned “synthetic A” for record 1. Keeping both checks catches a tempting mistake in a privacy fix. A function that always returns an empty result would pass the first check.</p>
-<p>The missing ownership check is an example of CWE-639. In a web application, the server should get Alice’s identity from the session and apply the policy on every read. For downloads, the server can map an authorized record to a file and keep reads inside the permitted directory.</p>
-<h2>Twelve ways to request a record</h2>
-<p>The second experiment used A, B and an anonymous visitor. Each could request either record with the MFA flag set or cleared. Only A reading A and B reading B with MFA complete succeeded. The other ten requests failed.</p>
-<p>One row looks odd at first. The visitor has no identity, yet the MFA flag is set. Including that combination checks how the policy handles inconsistent session data. Even a successful biometric check on a device or a passkey login would leave the server with a separate ownership decision.</p>
-<h2>What the password test measured</h2>
-<p>A fixed example password matched the second of three sample strings when compared using unsalted SHA-256. With scrypt, two different salts gave different stored values for the same password. That matters if two users pick the same password. Someone comparing the stored values can no longer spot the match directly.</p>
-<p>There was no timing test. The results say nothing about how long a guess takes. In a deployment, choose a password hashing function with a cost the service can sustain, generate a fresh random salt for each verifier and review that cost as hardware changes (CWE-916). Online rate limits only help while requests pass through the service.</p>
-<p>This model uses local values. Testing session expiry, recovery and access logs would require an application with real session handling.</p>
-<h2>Lab files</h2>
-<p>An AI assistant ran these tests offline. The results cover the local examples only. See the <a href="../evidence/extended.json">extended results</a> and <a href="https://ananyaguntur8.github.io/security-notes/posts/access.html">blog post</a>.</p>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authentication and access control · Security Notes</title><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header><main class="report"><div class="meta">Lab report 2</div><h1>Authentication and access control</h1><nav class="links"><a href="../experiments.html#access">Try the experiment</a><a href="../writeups/project-2.pdf">Download PDF</a></nav>
+<p>I wanted to see what would happen if Alice was logged in and requested Bob’s record. Alice owned record 1 and Bob owned record 2.</p>
+<p>The first function only used the record number to look up the information. This meant that when Alice requested record 2, the function returned Bob’s information. The second function checked the owner of the record against the user who was logged in.</p>
+<p>To see whether this actually fixed the issue I also needed the result for record 1. If the function blocked both records, Alice wouldn’t have access to her own information either.</p>
+<p>Before the owner check Alice got “synthetic B” for record 2. After the check she could still get “synthetic A” for record 1, but record 2 was denied.</p>
+<h2>Adding multifactor authentication (MFA)</h2>
+<p>The second test used two users, A and B, and also included the case where no one was logged in. For each one there were 2 possible record owners. The MFA step could either be complete or incomplete.</p>
+<p>The total number of cases was 3 × 2 × 2 = 12.</p>
+<p>Out of the 12 cases only 2 passed. A could open A’s record and B could open B’s record as long as they completed MFA. The other 10 cases were denied.</p>
+<p>One of the tests had MFA marked as complete even though there was no user logged in. This case was still denied. If I only checked whether MFA was complete there would be no way to tell whose record the person was allowed to open.</p>
+<p>Logging in tells the application who the user is. In this example Alice was already logged in when she received Bob’s information. The part that actually prevented this was checking the owner each time a record was requested. These tests used local records and didn’t involve an actual student account.</p>
+<h2>Using different salts</h2>
+<p>For the password test the second of 3 example strings matched the SHA-256 hash. The next part used the same example password twice with scrypt and changed the salt. Both results were different even though the password stayed the same.</p>
+<p>This means that two people can have the same password and end up with different stored values. There was no timing information saved, so I can’t use these results to say how long it would take to guess a password.</p>
+<p>The results are saved in <a href="../evidence/lab-2.json">lab-2.json</a> and <a href="../evidence/extended.json">extended.json</a>. An AI assistant ran the Python examples offline.</p>
 <h2>Reproducible code and recorded output</h2>
-<p>Run <code>python labs/run_labs.py</code> after installing requirements.</p>
+<p>The code below is the part of <a href="../labs/run_labs.py">run_labs.py</a> for this writeup. The additional tests are in <a href="../labs/extended.py">extended.py</a>.</p>
 <pre><code class="language-python">def auth():
     records={1:('alice','synthetic A'),2:('bob','synthetic B')}; user='alice'
     def vulnerable(i): return records[i][1]

@@ -3,21 +3,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="An SSH and Linux file navigation warm-up for OverTheWire Bandit.">
-<title>Starting with the Linux command line · Security Notes</title>
+<title>Reading files from the command line · Security Notes</title>
 <link rel="stylesheet" href="../style.css">
 <header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header>
 <main>
   <article class="post">
     <div class="meta">Linux</div>
-    <h1>Starting with the Linux command line</h1>
-    <p>OverTheWire Bandit starts with an SSH login. The first few exercises are a chance to practice navigating and reading files in a terminal.</p>
-    <h2>Read files by name</h2>
-    <p>Use <code>pwd</code> to see your working directory and <code>ls -la</code> to list entries, including dotfiles. Quote filenames with spaces so the shell passes each name as a single argument.</p>
-    <pre><code>pwd
+    <h1>Reading files from the command line</h1>
+<p>If I’m trying to open a file and I get a message saying the file doesn’t exist, the first thing I would check is which folder I’m in. The command <code>pwd</code> gives the path and <code>ls -la</code> lists the files in that folder including the hidden ones.</p>
+<pre><code>pwd
 ls -la
 cat -- "practice notes.txt"</code></pre>
-    <p>The <code>--</code> marks the end of options. A relative path such as <code>./-draft</code> also works for a filename that starts with a dash.</p>
-    <p><a href="https://overthewire.org/wargames/bandit/bandit0.html">Bandit Level 0 instructions</a></p>
+<p>In this example the file is called <code>practice notes.txt</code>. Without the quotes, the shell treats practice and notes.txt as 2 separate names. Putting the quotes around the whole name lets me read it as one file.</p>
+<p>The <code>--</code> tells cat that the options end there. This helps if the actual filename starts with a dash. For example, I could also use <code>./-draft</code> to refer to a file named <code>-draft</code> in the current folder.</p>
+<p><a href="https://overthewire.org/wargames/bandit/bandit0.html">Bandit Level 0 instructions</a></p>
   </article>
 </main>
 <footer>Computer Security <a href="../experiments.zip" download>Lab files (.zip)</a></footer>
