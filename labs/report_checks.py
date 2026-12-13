@@ -6,6 +6,31 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.exceptions import InvalidTag
 from run_labs import crypto
 
+def padding_demo():
+    """Compare error messages for three fixed, synthetic plaintext blocks."""
+    from cryptography.hazmat.primitives.padding import PKCS7
+    cases = {
+        'valid record': b'OK' + bytes([14]) * 14,
+        'invalid padding': b'NO' + bytes(14),
+        'invalid content': b'NO' + bytes([14]) * 14,
+    }
+    results = {}
+    for name, block in cases.items():
+        decoder = PKCS7(128).unpadder()
+        try:
+            content = decoder.update(block) + decoder.finalize()
+        except ValueError:
+            detail = 'padding error'
+        else:
+            detail = 'accepted' if content == b'OK' else 'content error'
+        results[name] = {'distinct': detail,
+                         'uniform': 'accepted' if detail == 'accepted' else 'rejected'}
+    assert [item['distinct'] for item in results.values()] == [
+        'accepted', 'padding error', 'content error']
+    assert [item['uniform'] for item in results.values()] == [
+        'accepted', 'rejected', 'rejected']
+    return results
+
 def checks():
     report = crypto()
     assert report == json.loads((Path(__file__).resolve().parents[1] / 'evidence/lab-1.json').read_text())
@@ -28,6 +53,7 @@ def checks():
     else:
         raise AssertionError('Modified record accepted')
     return dict(report, ascii=message.decode(), hex=message.hex(), base64=encoded.decode(),
-                xor_hex=masked.hex(), gcm_original='accepted', gcm_changed='InvalidTag')
+                xor_hex=masked.hex(), gcm_original='accepted', gcm_changed='InvalidTag',
+                padding_demo=padding_demo())
 if __name__ == '__main__':
     print(json.dumps(checks(), indent=2))

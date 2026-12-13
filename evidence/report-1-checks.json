@@ -12,5 +12,19 @@
   "base64": "SGVsbG8=",
   "xor_hex": "7463711753525a58",
   "gcm_original": "accepted",
-  "gcm_changed": "InvalidTag"
+  "gcm_changed": "InvalidTag",
+  "padding_demo": {
+    "valid record": {
+      "distinct": "accepted",
+      "uniform": "accepted"
+    },
+    "invalid padding": {
+      "distinct": "padding error",
+      "uniform": "rejected"
+    },
+    "invalid content": {
+      "distinct": "content error",
+      "uniform": "rejected"
+    }
+  }
 }
