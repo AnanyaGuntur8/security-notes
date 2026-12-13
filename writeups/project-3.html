@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memory Corruption &amp; Side Channels · Security Notes</title><link rel="stylesheet" href="../style.css"><main class="report"><nav class="links"><a href="../experiments.html#memory">Try the experiment</a><a href="../experiments.html">All studies</a><a href="../writeups/project-3.pdf">PDF</a></nav><h1>03 | Memory Corruption &amp; Side Channels</h1>
+<p>Draft technical report • Original contract due date: October 30, 2026</p>
+<p>Evidence scope: assistant-executed local demonstration, not verified student or platform completion.</p>
+<h2>Problem summary and threat context</h2>
+<p>Memory corruption arises when operations violate the intended boundaries or lifetime of an object. A write beyond a buffer may affect adjacent data, including security-critical state. Side channels are different: even when architectural access checks work, timing or other observable effects may disclose information. This lab deliberately separates these mechanisms through a Python bytearray model and synthetic timing observations. It does not corrupt the Python interpreter, inspect another process or perform a hardware attack.</p>
+<h2>Experiment design</h2>
+<p>Inspect the memory function in the shared script. The fictional arena has eight bytes reserved for an input buffer followed by an eight-byte guard string. A 12-byte input is copied into the modeled arena without checking the logical eight-byte boundary. Compare the guard after the copy with its initial value. Repeat using an explicit length check. For the timing exercise, compare two fixed arrays of synthetic observations representing hypothetical cache hits and misses. A threshold of 75 arbitrary units is placed between the two sets. No timer, cache instruction or victim data is involved.</p>
+<h2>Results and interpretation</h2>
+<p>The unchecked model changes GUARD!!! into AAAAD!!!. The checked copy rejects the oversized input and preserves GUARD!!!. The synthetic hit and miss averages are 42.0 and 112.2 respectively. The threshold separates these particular constructed datasets by design. They are not measured CPU latencies and cannot support claims about Spectre exploitability, noise tolerance, or actual leakage. The example establishes how a boundary error and a timing distinction could be reasoned about in isolation.</p>
+<h2>Defender analysis and mitigation study</h2>
+<p>The fictional overwrite models an out-of-bounds write (CWE-787). Validate lengths before writing and prefer memory-safe languages for new components when practical. Stack canaries detect some corruption before function return; they do not prevent every overwrite. ASLR randomizes locations, making address prediction harder but not impossible when an information leak exists. DEP/NX prevents execution from non-executable pages but cannot prevent reuse of existing executable code. Control-flow integrity constrains permitted indirect transfers; coverage depends on the implementation. These controls complement, rather than replace, bounds checking. Timing distinctions may correspond to CWE-208 when observable differences reveal sensitive state. Constant-time cryptographic implementations and appropriate hardware, firmware and operating-system mitigations address different parts of the problem.</p>
+<h2>Detection and production implications</h2>
+<p>Use sanitizers and fuzzing during development to expose invalid memory accesses, review compiler hardening settings and investigate crashes rather than treating all crashes as harmless. Production telemetry may show anomalous faults, but absence of a crash does not demonstrate absence of memory corruption. For microarchitectural leakage, identify trust boundaries, apply vendor mitigations and evaluate performance and isolation tradeoffs. Spectre concerns speculative execution and side effects; Meltdown involves a different mechanism and affected hardware. A synthetic timing chart cannot establish that a specific processor is affected.</p>
+<h2>Boundary cases and Spectre annotations</h2>
+<p>Seven bytes left one spare slot. Eight filled the region exactly. Nine left all eight original dots intact. The guard survived every case. Checking the buffer contents distinguishes rejection from a truncated write.</p>
+<p>Reading notes on <a href="https://spectreattack.com/spectre.pdf">Kocher et al., Spectre Attacks, Listing 1 and Appendix A</a> follow.</p>
+<ul>
+<li><strong>Bounds condition.</strong> The program specifies which reads are valid. A source review can establish intended behavior but cannot show all transient processor activity.</li>
+<li><strong>Dependent operation.</strong> The example highlights how execution can leave observable cache effects even when speculative results are discarded. The relevant property is whether an observer can distinguish states across an isolation boundary.</li>
+<li><strong>Measurement.</strong> The demonstration interprets timing as evidence. An evaluation needs controls for noise, hardware and mitigation settings. The invented arrays above cannot establish leakage on this machine.</li>
+</ul>
+<p>No binary challenge, debugger session, Ghidra inspection or hardware demonstration is claimed.</p>
+<p>Run python labs/extended.py for the additional tests. See <a href="../evidence/extended.json">recorded results</a> and the <a href="https://ananyaguntur8.github.io/security-notes/posts/memory.html">public summary</a>.</p>
+<h2>Reproducible code and recorded output</h2>
+<p>Run <code>python labs/run_labs.py</code> after installing requirements.</p>
+<pre><code class="language-python">def memory():
+    # Python bytearray deliberately models a fictional contiguous buffer and adjacent guard.
+    arena=bytearray(b'........GUARD!!!'); payload=b'A'*12; arena[:len(payload)]=payload
+    safe=bytearray(b'........GUARD!!!'); rejected=len(payload)&gt;8
+    if not rejected: safe[:len(payload)]=payload
+    # Synthetic timing observations, not actual processor measurements.
+    hit=[41,43,40,42,44]; miss=[112,109,115,111,114]
+    return {'model overwritten guard':bytes(arena[8:]).decode(),'bounds check rejected':rejected,'protected guard':bytes(safe[8:]).decode(),'synthetic hit mean':sum(hit)/len(hit),'synthetic miss mean':sum(miss)/len(miss),'synthetic threshold':75}
+</code></pre>
+<pre><code class="language-json">{
+  &quot;model overwritten guard&quot;: &quot;AAAAD!!!&quot;,
+  &quot;bounds check rejected&quot;: true,
+  &quot;protected guard&quot;: &quot;GUARD!!!&quot;,
+  &quot;synthetic hit mean&quot;: 42.0,
+  &quot;synthetic miss mean&quot;: 112.2,
+  &quot;synthetic threshold&quot;: 75
+}
+</code></pre>
+<h2>Reference and further-reading links</h2>
+<ul>
+<li><a href="https://ropemporium.com/">https://ropemporium.com/</a></li>
+<li><a href="https://pwn.college/">https://pwn.college/</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/787.html">https://cwe.mitre.org/data/definitions/787.html</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/208.html">https://cwe.mitre.org/data/definitions/208.html</a></li>
+</ul></main></html>

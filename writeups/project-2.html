@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authentication &amp; Access Control · Security Notes</title><link rel="stylesheet" href="../style.css"><main class="report"><nav class="links"><a href="../experiments.html#access">Try the experiment</a><a href="../experiments.html">All studies</a><a href="../writeups/project-2.pdf">PDF</a></nav><h1>02 | Authentication &amp; Access Control</h1>
+<p>Draft technical report • Original contract due date: October 16, 2026</p>
+<p>Evidence scope: assistant-executed local demonstration, not verified student or platform completion.</p>
+<h2>Problem summary and threat context</h2>
+<p>Authentication establishes identity; authorization determines whether an authenticated identity may access a resource or perform an action. An application can verify credentials correctly while failing to restrict access to another account’s records. The experiment models two users with synthetic data and a password storage example. It also models an incomplete multifactor authentication session. No real accounts, password databases or web servers are involved.</p>
+<h2>Experiment design</h2>
+<p>Run the shared script and inspect lab-2.json. Alice is the modeled session identity. The unchecked record lookup accepts a record identifier without considering the owner. Requesting record 2 returns Bob’s synthetic record. The corrected implementation compares the record owner with the authenticated identity before returning data. Test both Alice’s own record and Bob’s record so the fix demonstrates permitted and denied behavior. The password test compares a deliberately weak unsalted SHA-256 digest with three synthetic candidate strings. A separate test computes scrypt with two different salts for the same example password. The MFA model requires both factors to be complete.</p>
+<h2>Results and interpretation</h2>
+<p>The unchecked function returns synthetic B, while the protected lookup denies the cross-user request and returns synthetic A for the legitimate owner. The weak digest matches the second candidate. Two salted scrypt outputs differ, showing why identical passwords should not automatically have identical stored verifiers. The incomplete MFA state is denied. This is not a password cracking benchmark, and no timing comparison between scrypt and SHA-256 was performed. The MFA boolean model is not an implementation of a real authentication protocol.</p>
+<h2>Defender analysis</h2>
+<p>The missing ownership test represents an authorization bypass through a user-controlled key (CWE-639), also described as an insecure direct object reference. Enforce authorization on every request at the server and derive identity from a trusted session rather than a submitted user ID. Apply least privilege and deny by default. Fast general-purpose hashing for passwords represents insufficient computational effort (CWE-916). Use a dedicated password hashing function such as Argon2id or scrypt with unique random salts, tuned resource costs and controlled upgrade procedures. Salts prevent shared precomputation but do not make weak passwords strong. An incomplete MFA session must not receive privileges reserved for a fully authenticated session.</p>
+<h2>Detection and production implications</h2>
+<p>Build a role-by-resource test matrix containing owner, non-owner, unauthenticated and administrative cases. Monitor repeated denied resource requests, unexpected privilege changes and abnormal authentication patterns while avoiding logging passwords or session secrets. Enforce MFA server-side on protected operations and secure account recovery as carefully as the primary login path. Rate limiting helps with online guessing but does not protect stolen password verifiers from offline attempts. Audit recovery and fallback paths because they can undermine otherwise strong authentication.</p>
+<h2>Twelve access decisions</h2>
+<p>The extended test crosses three identities (anonymous, A, B), two MFA states and two owners. Its expected results enumerate two permitted tuples. A with completed MFA can read A, and B with completed MFA can read B. All ten remaining combinations failed closed. Even a positive MFA flag on an anonymous request granted nothing. Testing both successful reads also rules out a policy that denies everything.</p>
+<p>A passkey can authenticate a user, and a device may require a local biometric check before using a protected key. Neither determines document ownership. A CAPTCHA likewise cannot grant resource access. For a document store, map authorized record IDs to server-managed paths and restrict reads to the permitted directory.</p>
+<p>HTTP sessions, password tool exercises and PortSwigger work remain unverified.</p>
+<p>Run python labs/extended.py for the additional tests. See <a href="../evidence/extended.json">recorded results</a> and the <a href="https://ananyaguntur8.github.io/security-notes/posts/access.html">public summary</a>.</p>
+<h2>Reproducible code and recorded output</h2>
+<p>Run <code>python labs/run_labs.py</code> after installing requirements.</p>
+<pre><code class="language-python">def auth():
+    records={1:('alice','synthetic A'),2:('bob','synthetic B')}; user='alice'
+    def vulnerable(i): return records[i][1]
+    def checked(i): return records[i][1] if records[i][0]==user else None
+    password=b'example123'; weak=hashlib.sha256(password).digest(); candidates=[b'password',b'example123',b'not-it']; match=next((i for i,c in enumerate(candidates,1) if hmac.compare_digest(hashlib.sha256(c).digest(),weak)),None)
+    salt1=b'lab-salt-0000001'; salt2=b'lab-salt-0000002'; a=hashlib.scrypt(password,salt=salt1,n=16384,r=8,p=1); b=hashlib.scrypt(password,salt=salt2,n=16384,r=8,p=1)
+    return {'unchecked cross-user read':vulnerable(2),'checked cross-user blocked':checked(2) is None,'checked own record':checked(1),'weak hash candidate position':match,'salted scrypt outputs differ':a!=b,'MFA incomplete session denied':not all([True,False])}
+</code></pre>
+<pre><code class="language-json">{
+  &quot;unchecked cross-user read&quot;: &quot;synthetic B&quot;,
+  &quot;checked cross-user blocked&quot;: true,
+  &quot;checked own record&quot;: &quot;synthetic A&quot;,
+  &quot;weak hash candidate position&quot;: 2,
+  &quot;salted scrypt outputs differ&quot;: true,
+  &quot;MFA incomplete session denied&quot;: true
+}
+</code></pre>
+<h2>Reference and further-reading links</h2>
+<ul>
+<li><a href="https://portswigger.net/web-security/access-control">https://portswigger.net/web-security/access-control</a></li>
+<li><a href="https://portswigger.net/web-security/authentication">https://portswigger.net/web-security/authentication</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/639.html">https://cwe.mitre.org/data/definitions/639.html</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/916.html">https://cwe.mitre.org/data/definitions/916.html</a></li>
+</ul></main></html>

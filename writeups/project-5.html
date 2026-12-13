@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Network Security &amp; Integrated Capstone · Security Notes</title><link rel="stylesheet" href="../style.css"><main class="report"><nav class="links"><a href="../experiments.html#network">Try the experiment</a><a href="../experiments.html">All studies</a><a href="../writeups/project-5.pdf">PDF</a></nav><h1>05 | Network Security &amp; Integrated Capstone</h1>
+<p>Draft technical report • Original contract due date: December 4, 2026</p>
+<p>Evidence scope: assistant-executed local demonstration, not verified student or platform completion.</p>
+<h2>Problem summary and threat context</h2>
+<p>Network defense requires visibility into traffic and policies that constrain which systems can communicate. Reflection and amplification can cause a small request to trigger a larger response; if source addresses are spoofed and services are reachable, this can contribute to denial of service. Segmentation reduces the impact of a compromised service. The combined local capstone uses synthetic flow summaries and policy decisions, then checks security properties from the earlier modules. It sends no network packets and uses no external target.</p>
+<h2>Experiment design</h2>
+<p>Inspect network() in the shared script. Five fictional flows contain protocol labels and request/response byte totals. Divide response bytes by request bytes and flag ratios at or above 10. The segmentation model explicitly permits client-to-web on port 443 and web-to-database on port 5432, but not client-to-database. Evaluate each of these paths. The integrated portion reuses the previous local modules to check that a cross-user record request is denied, modified authenticated ciphertext is rejected and compound input fails validation. These are independent regression checks, not an exploited host or a full application integration test.</p>
+<h2>Results and interpretation</h2>
+<p>The ratios are 15, 20, 10, 1.4 and 1.25. The first three flows meet the illustrative threshold. The client-to-web and web-to-database paths are allowed; direct client-to-database is denied. All three regression checks return true. A high ratio is not proof of abuse: legitimate services can have asymmetric request and response sizes. No packet capture, spoofed source, flood, service scan or real TLS handshake was produced by this experiment.</p>
+<h2>Defender analysis and mitigation study</h2>
+<p>An exposed amplification-prone service may exhibit uncontrolled resource consumption (CWE-400) in context; the synthetic records alone are insufficient for a vulnerability assignment. Reduce unnecessary exposure, restrict services to authorized clients, use response rate limiting where appropriate and apply source-address validation at network boundaries. An IDS should combine traffic volume, destination concentration, protocol semantics and baselines rather than relying on the illustrative ratio alone. Segmentation should enforce explicit permitted flows and deny other traffic by default. A Zero Trust architecture adds identity, device and context-aware authorization; the static three-node model is not a complete Zero Trust deployment.</p>
+<h2>Detection and production implications</h2>
+<p>Network monitoring should collect flow and packet metadata where authorized, with privacy and retention controls. Investigate spikes in packet rate, bandwidth and unusual destination patterns in context. TLS provides encrypted and authenticated transport when peer identity is validated, but it does not replace application authorization or prevent all denial-of-service attacks. VPNs similarly establish protected connectivity without automatically making every reachable service trustworthy. The capstone ties transport protection, application authorization, safe parsing and segmentation together as distinct defenses.</p>
+<h2>Offline DNS capture and TLS inspection</h2>
+<p>Scapy serialized one TXT question and one answer to <a href="../evidence/offline-dns.pcap">offline-dns.pcap</a>. The addresses reverse between packets, transaction ID 7 matches, and the response bit changes. <a href="../evidence/tcpdump.txt">tcpdump</a> independently reports UDP payloads of 28 and 412 bytes. Dividing like quantities gives 14.71×. Counting the IPv4 and UDP headers instead gives 440 / 56, or 7.86×. The same pair crosses the example threshold under only one convention. An alert definition must specify its measurement layer.</p>
+<p>A separate Python TLS exchange used memory buffers and a temporary locally trusted certificate for notes.test. The client checked the hostname. Both endpoints completed TLS 1.3 with TLS_AES_256_GCM_SHA384. The four buffer transfers contained 1515, 1696, 80 and 510 bytes in order. Sizes can change with the library and certificate. These are neither packet counts nor individual TLS record sizes. See <a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446</a>.</p>
+<h2>Combined capstone • document service review</h2>
+<p>Consider a signed report requested over TLS. The client can establish the service identity and still request another user’s record. The owner check must deny that request before file selection. For an authorized request, constrain the filename and length, then verify the delivered artifact against the publisher’s trusted key. Restrict database connectivity to the web tier. If traffic spikes, compare volume with baseline before treating a large response as abuse. A VPN can limit reachability while leaving those application decisions in place.</p>
+<p>Local tests exercise these controls independently. No deployed service, Wireshark session, service scan or HackTheBox/TryHackMe box completion is claimed. The required external capstone remains open.</p>
+<p>Run python labs/extended.py for the additional tests. See <a href="../evidence/extended.json">recorded results</a> and the <a href="https://ananyaguntur8.github.io/security-notes/posts/network.html">public summary</a>.</p>
+<h2>Reproducible code and recorded output</h2>
+<p>Run <code>python labs/run_labs.py</code> after installing requirements.</p>
+<pre><code class="language-python">def network():
+    # Synthetic flow records; no packets sent.
+    flows=[('dns',60,900),('dns',60,1200),('ntp',48,480),('https',500,700),('https',800,1000)]
+    ratios=[round(r/q,2) for _,q,r in flows]; flagged=[i+1 for i,v in enumerate(ratios) if v&gt;=10]
+    policy={('client','web',443),('web','db',5432)}
+    checks=[('client','web',443),('client','db',5432),('web','db',5432)]
+    return {'synthetic response/request ratios':ratios,'flows flagged at ratio &gt;= 10':flagged,'segmentation decisions':[{'path':list(x),'allowed':x in policy} for x in checks],'capstone cross-user request blocked':auth()['checked cross-user blocked'],'capstone modified ciphertext rejected':crypto()['GCM tamper rejected'],'capstone compound input rejected':injection()['allowlist rejects compound input']}
+</code></pre>
+<pre><code class="language-json">{
+  &quot;synthetic response/request ratios&quot;: [
+    15.0,
+    20.0,
+    10.0,
+    1.4,
+    1.25
+  ],
+  &quot;flows flagged at ratio &gt;= 10&quot;: [
+    1,
+    2,
+    3
+  ],
+  &quot;segmentation decisions&quot;: [
+    {
+      &quot;path&quot;: [
+        &quot;client&quot;,
+        &quot;web&quot;,
+        443
+      ],
+      &quot;allowed&quot;: true
+    },
+    {
+      &quot;path&quot;: [
+        &quot;client&quot;,
+        &quot;db&quot;,
+        5432
+      ],
+      &quot;allowed&quot;: false
+    },
+    {
+      &quot;path&quot;: [
+        &quot;web&quot;,
+        &quot;db&quot;,
+        5432
+      ],
+      &quot;allowed&quot;: true
+    }
+  ],
+  &quot;capstone cross-user request blocked&quot;: true,
+  &quot;capstone modified ciphertext rejected&quot;: true,
+  &quot;capstone compound input rejected&quot;: true
+}
+</code></pre>
+<h2>Reference and further-reading links</h2>
+<ul>
+<li><a href="https://www.wireshark.org/">https://www.wireshark.org/</a></li>
+<li><a href="https://tryhackme.com/">https://tryhackme.com/</a></li>
+<li><a href="https://www.hackthebox.com/">https://www.hackthebox.com/</a></li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/207/final">https://csrc.nist.gov/pubs/sp/800/207/final</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/400.html">https://cwe.mitre.org/data/definitions/400.html</a></li>
+</ul></main></html>

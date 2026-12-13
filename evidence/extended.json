@@ -1,0 +1,149 @@
+{
+  "python": "3.10.16",
+  "ssl": "OpenSSL 3.6.3 9 Jun 2026",
+  "signature": "original verified, edit rejected",
+  "access": [
+    [
+      null,
+      false,
+      "A",
+      false
+    ],
+    [
+      null,
+      false,
+      "B",
+      false
+    ],
+    [
+      null,
+      true,
+      "A",
+      false
+    ],
+    [
+      null,
+      true,
+      "B",
+      false
+    ],
+    [
+      "A",
+      false,
+      "A",
+      false
+    ],
+    [
+      "A",
+      false,
+      "B",
+      false
+    ],
+    [
+      "A",
+      true,
+      "A",
+      true
+    ],
+    [
+      "A",
+      true,
+      "B",
+      false
+    ],
+    [
+      "B",
+      false,
+      "A",
+      false
+    ],
+    [
+      "B",
+      false,
+      "B",
+      false
+    ],
+    [
+      "B",
+      true,
+      "A",
+      false
+    ],
+    [
+      "B",
+      true,
+      "B",
+      true
+    ]
+  ],
+  "bounds": [
+    [
+      7,
+      "xxxxxxx.",
+      "GUARD!!!"
+    ],
+    [
+      8,
+      "xxxxxxxx",
+      "GUARD!!!"
+    ],
+    [
+      9,
+      "........",
+      "GUARD!!!"
+    ]
+  ],
+  "pe": {
+    "source": "pip 23.0.1 distlib/t64.exe",
+    "sha256": "81a618f21cb87db9076134e70388b6e9cb7c2106739011b6a51772d22cae06b7",
+    "machine": "0x8664",
+    "sections": [
+      ".text",
+      ".rdata",
+      ".data",
+      ".pdata",
+      ".rsrc",
+      ".reloc"
+    ],
+    "imports": [
+      "KERNEL32.dll",
+      "SHLWAPI.dll"
+    ],
+    "markers": [
+      "KERNEL32.dll",
+      "SHLWAPI.dll"
+    ]
+  },
+  "dns_bytes": [
+    28,
+    412
+  ],
+  "tls": [
+    "TLSv1.3",
+    "TLS_AES_256_GCM_SHA384",
+    [
+      [
+        "DNS",
+        "notes.test"
+      ]
+    ],
+    [
+      [
+        "client",
+        1515
+      ],
+      [
+        "server",
+        1696
+      ],
+      [
+        "client",
+        80
+      ],
+      [
+        "server",
+        510
+      ]
+    ]
+  ]
+}
