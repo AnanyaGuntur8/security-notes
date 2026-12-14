@@ -106,18 +106,20 @@
     <article id="report-5">
       <span>Writeup 5</span>
       <div>
-        <h2><a href="writeups/project-5.html">Network security &amp; capstone design</a></h2>
-        <p>For the same two DNS packets I got a ratio of 14.71 using just the data and 7.86 including the headers. This changed whether the example flagged the response.</p>
+        <h2><a href="writeups/project-5.html">Network Security and Integrated Capstone</a></h2>
+        <p>Four pings gave me nine ICMP rows. I used Wireshark and tcpdump to account for the extra packet, then compared ordinary DNS traffic with a prerecorded flood.</p>
         <nav class="links" aria-label="Writeup 5 materials">
           <a href="writeups/project-5.html">Read report</a>
           <a href="writeups/project-5.pdf">PDF</a>
+          <a href="writeups/project-5.html#section-2">Captures</a>
+          <a href="writeups/project-5.html#section-3">TryHackMe</a>
           <a href="experiments.html#network">Try experiment</a>
           <a href="posts/network.html">Blog post</a>
         </nav>
         <details>
           <summary>What the results show</summary>
-          <p>Scapy created the packets and tcpdump showed the number of bytes in each one. For the capstone design I used the example of someone connecting to the right server but asking for another person’s file.</p>
-          <p>The network checks ran separately. The files don’t include a Wireshark session, a service inventory or a completed HackTheBox or TryHackMe box.</p>
+          <p>All four pings had replies. A separate port error accounted for the ninth row. The filtered DNS reply was 1.31 times the size of its query.</p>
+          <p>The report includes nine experiments and a TryHackMe completion screen showing 300 points. The browser exercise uses separate synthetic data.</p>
           <div class="links"><a href="evidence/lab-5.json">Lab 5 results</a> <a href="evidence/extended.json">Extended results</a> <a href="evidence/offline-dns.pcap">DNS capture</a> <a href="evidence/tcpdump.txt">tcpdump output</a></div>
         </details>
       </div>
@@ -128,7 +130,7 @@
     <h2>About the experiments</h2>
     <div>
       <p>Each writeup has a blog post and an example you can try. I also included my <a href="posts/linux-command-line.html">Linux notes</a>. An AI assistant ran the Python experiments offline and saved the results in the evidence folder.</p>
-      <p>The <a href="presentation.pdf">slides</a> and blog posts are available here. Report 1 includes CryptoHack evidence. The remaining files don’t document the other external challenges, capstone box, faculty meetings, presentation delivery or reader feedback.</p>
+      <p>The <a href="presentation.pdf">slides</a> and blog posts are available here. The reports include screenshot excerpts and distinguish recorded results from self-reported coursework.</p>
     </div>
   </section>
   <section id="files" class="support">
