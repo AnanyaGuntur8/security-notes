@@ -1,43 +1,188 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Command injection and file analysis · Security Notes</title><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header><main class="report"><div class="meta">Lab report 4</div><h1>Command injection and file analysis</h1><nav class="links"><a href="../experiments.html#triage">Try the experiment</a><a href="../writeups/project-4.pdf">Download PDF</a></nav>
-<p>For this experiment I wanted to see how one filename could get read as two different actions. The example used report.txt by itself and then used report.txt followed by a semicolon and a second action.</p>
-<p>The first function split the input at the semicolon. This gave 2 separate actions even though there was only one input. The second function checked the entire input against the list of allowed filenames. It accepted report.txt by itself and rejected the longer input. The example only split the text. It didn’t run either action.</p>
-<h2>What showed up in the files</h2>
-<p>The first sample started with MZ and contained 8 zero bytes followed by LAB_MARKER and example.invalid. Since the script put both strings in the file, I knew what should show up in the results.</p>
-<p>LAB_MARKER has 10 characters. If I set the minimum length to 11 in the browser example, only example.invalid shows up. The contents of the file are still the same. The minimum length changed which results I could see.</p>
-<p>For comparison the second file was t64.exe, a Windows launcher included with pip 23.0.1. The script checked the printable strings and read the <a href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format">Portable Executable (PE) headers</a> without running the file.</p>
-<p>The launcher had 6 sections named .text, .rdata, .data, .pdata, .rsrc and .reloc. KERNEL32.dll and SHLWAPI.dll showed up in the strings and in the import table as well.</p>
-<p>The SHA-256 hash for this copy of the launcher is 81a618f21cb87db9076134e70388b6e9cb7c2106739011b6a51772d22cae06b7.</p>
-<h2>What I could tell from the results</h2>
-<p>Finding example.invalid in a file doesn’t mean the file connected to that address. For the launcher I could confirm both library names were listed as imports, but the results don’t show which functions actually ran.</p>
-<p>For a program that only needs to read reports, I would open the file directly and limit which files the program can read. A <a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">mount namespace</a> can give it a separate view of the files and <a href="https://docs.kernel.org/userspace-api/seccomp_filter.html">seccomp</a> can limit system calls. <a href="https://source.android.com/docs/security/app-sandbox">Android</a> also gives apps separate identities to keep their private files apart. These are ways to limit access if the program handles the input incorrectly.</p>
-<p>The results are saved in <a href="../evidence/lab-4.json">lab-4.json</a> and <a href="../evidence/extended.json">extended.json</a>. An AI assistant ran the Python examples offline.</p>
-<h2>Reproducible code and recorded output</h2>
-<p>The code below is the part of <a href="../labs/run_labs.py">run_labs.py</a> for this writeup. The additional tests are in <a href="../labs/extended.py">extended.py</a>.</p>
-<pre><code class="language-python">def injection():
-    # Token interpretation model only; never invokes a shell.
-    sample='report.txt; second_action'; naive=sample.split(';'); allowed={'report.txt','summary.txt'}
-    benign=b'MZ'+b'\0'*8+b'LAB_MARKER\0example.invalid\0'
-    import re
-    strings=[x.decode() for x in re.findall(rb'[ -~]{5,}',benign)]
-    return {'unsafe model action count':len(naive),'allowlist accepts known file':'report.txt' in allowed,'allowlist rejects compound input':sample not in allowed,'synthetic fixture SHA256':hashlib.sha256(benign).hexdigest(),'fixture printable strings':strings,'fixture is executable':False}
-</code></pre>
-<pre><code class="language-json">{
-  &quot;unsafe model action count&quot;: 2,
-  &quot;allowlist accepts known file&quot;: true,
-  &quot;allowlist rejects compound input&quot;: true,
-  &quot;synthetic fixture SHA256&quot;: &quot;8c8f6964dbe9e6fc2985b76e30c47ba1a2191873af0e44b4e0d0ed3c0f79d3c8&quot;,
-  &quot;fixture printable strings&quot;: [
-    &quot;LAB_MARKER&quot;,
-    &quot;example.invalid&quot;
-  ],
-  &quot;fixture is executable&quot;: false
-}
-</code></pre>
-<h2>Further reading</h2>
-<ul>
-<li><a href="https://portswigger.net/web-security/os-command-injection">https://portswigger.net/web-security/os-command-injection</a></li>
-<li><a href="https://cwe.mitre.org/data/definitions/78.html">https://cwe.mitre.org/data/definitions/78.html</a></li>
-<li><a href="https://ghidra-sre.org/">https://ghidra-sre.org/</a></li>
-<li><a href="https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html">https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html</a></li>
-</ul></main>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Command Injection, Sandboxing and Malware Analysis · Security Notes</title><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header><main class="report"><div class="meta">Lab report 4</div><h1>Command Injection, Sandboxing and Malware Analysis</h1>
+<nav class="links"><a href="project-4.pdf">Open PDF</a><a href="#section-4">DVWA screenshots</a><a href="#section-7">Terminal</a><a href="#section-8">Ghidra</a><a href="#section-9">CWE analysis</a><a href="../experiments.html#triage">Try experiment</a><a href="../posts/triage.html">Blog post</a></nav>
+<details><summary>Jump to a section</summary><a href="#section-1">1. Introduction</a><a href="#section-2">2. Methodology and tools</a><a href="#section-3">3. PortSwigger challenges</a><a href="#section-4">4. DVWA command injection experiment</a><a href="#section-5">5. Comparing the four runs</a><a href="#section-6">6. Sandboxing and containment</a><a href="#section-7">7. Static analysis of a benign executable</a><a href="#section-8">8. Ghidra reverse engineering</a><a href="#section-9">9. Defender analysis and CWE classifications</a><a href="#section-10">10. Reflection</a><a href="#section-11">11. Conclusion</a><a href="#section-12">12. Evidence and limitations</a><a href="#section-13">13. References</a></details>
+<p><strong>A Capture-the-Flag Security Analysis</strong></p>
+<p><strong>Ananya Guntur</strong> · Rutgers University · Computer Security (01:198:419)</p>
+<p>Professor Paul Krzyzanowski · Honors Contract, Report 4</p>
+<h2 id="section-1">1. Introduction</h2>
+<p>I tried all four of DVWA’s security settings and got almost the same screen each time. The page sent four packets to 127.0.0.1 and received four replies. If I had covered up the security label at the bottom, I couldn’t have told which setting I was looking at.</p>
+<p>That made the source code useful. The screenshots answered my first question about whether the ping feature still worked. To see how each version handled the address I entered, I had to look at the PHP behind the form.</p>
+<h2 id="section-2">2. Methodology and tools</h2>
+<p>I ran Damn Vulnerable Web Application (DVWA) locally on an Apple M2 Mac using Docker Desktop. Docker Compose managed the application and its MariaDB database. A proxy issue initially held up the image downloads. Once I resolved it, I initialized the database and opened the exercise.</p>
+<p><a href="../evidence/report-4/setup.png"><img style="max-width:100%;height:auto;display:block" alt="DVWA setup check with localhost and the Apache configuration" src="../evidence/report-4/setup.png" /></a></p>
+<p><strong>Figure 1.</strong> The setup page lists localhost and reports the DVWA version as unknown. I used the code in my lab notes for the comparison below.</p>
+<h2 id="section-3">3. PortSwigger challenges</h2>
+<p>I completed five Web Security Academy labs on OS command injection. One covered a direct response. The other four dealt with blind injection involving delays, redirected output, external interactions and data disclosure. My completion is self-reported. The screenshots that follow document my separate DVWA and Ghidra work.</p>
+<hr />
+<h2 id="section-4">4. DVWA command injection experiment</h2>
+<p>I used the loopback address, 127.0.0.1, at each level so the destination stayed the same. For each figure, I paired the security label from the bottom of the page with the ping output from that same screenshot.</p>
+<h3>Figure 2. Low</h3>
+<p><a href="../evidence/report-4/low-level.png"><img style="max-width:100%;height:auto;display:block" alt="Low security label" src="../evidence/report-4/low-level.png" /></a></p>
+<p><a href="../evidence/report-4/low.png"><img style="max-width:100%;height:auto;display:block" alt="Low ping output with four replies and 0.189 ms average" src="../evidence/report-4/low.png" /></a></p>
+<p>The average round-trip time was 0.189 ms. In the Low implementation I reviewed, the address went into the command without a check that it was a valid address.</p>
+<h3>Figure 3. Medium</h3>
+<p><a href="../evidence/report-4/medium-level.png"><img style="max-width:100%;height:auto;display:block" alt="Medium security label" src="../evidence/report-4/medium-level.png" /></a></p>
+<p><a href="../evidence/report-4/medium.png"><img style="max-width:100%;height:auto;display:block" alt="Medium ping output with four replies and 0.131 ms average" src="../evidence/report-4/medium.png" /></a></p>
+<p>The average fell to 0.131 ms. Medium removed two prohibited patterns. My address contained neither of them, so the filter had no reason to change it.</p>
+<hr />
+<h3>Figure 4. High</h3>
+<p><a href="../evidence/report-4/high-level.png"><img style="max-width:100%;height:auto;display:block" alt="High security label" src="../evidence/report-4/high-level.png" /></a></p>
+<p><a href="../evidence/report-4/high.png"><img style="max-width:100%;height:auto;display:block" alt="High ping output with four replies and 0.125 ms average" src="../evidence/report-4/high.png" /></a></p>
+<p>High trimmed whitespace and checked a longer list of patterns. The average was 0.125 ms, the lowest of the four runs. The ping timer measures the trip to the destination and back. It can’t tell me how much work PHP did before the ping started.</p>
+<h3>Figure 5. Impossible</h3>
+<p><a href="../evidence/report-4/impossible-level.png"><img style="max-width:100%;height:auto;display:block" alt="Impossible security label" src="../evidence/report-4/impossible-level.png" /></a></p>
+<p><a href="../evidence/report-4/impossible.png"><img style="max-width:100%;height:auto;display:block" alt="Impossible ping output with four replies and 0.128 ms average" src="../evidence/report-4/impossible.png" /></a></p>
+<p>This version checked for four numeric parts and included a separate anti-CSRF check. The two checks answer different questions. One concerns the form of the address. The other helps verify that the request came through the expected session. The average round-trip time was 0.128 ms.</p>
+<hr />
+<h2 id="section-5">5. Comparing the four runs</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Replies</th>
+<th>Loss</th>
+<th>Mean RTT</th>
+<th>Total time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Low</td>
+<td>4 of 4</td>
+<td>0%</td>
+<td>0.189 ms</td>
+<td>3,059 ms</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>4 of 4</td>
+<td>0%</td>
+<td>0.131 ms</td>
+<td>3,076 ms</td>
+</tr>
+<tr>
+<td>High</td>
+<td>4 of 4</td>
+<td>0%</td>
+<td>0.125 ms</td>
+<td>3,059 ms</td>
+</tr>
+<tr>
+<td>Impossible</td>
+<td>4 of 4</td>
+<td>0%</td>
+<td>0.128 ms</td>
+<td>3,069 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>All sixteen packets came back. That’s a useful baseline because I’d still want a legitimate address to work after changing the validation rules. With only one ordinary input per level, I can’t say which malformed inputs a level would reject or claim that I demonstrated an injection.</p>
+<p>In the PHP examples, Medium and High looked for particular patterns to remove. Impossible checked the structure of the address. Four numeric parts alone still leave a question about range. For an IPv4 address each part has to fall between 0 and 255. I’d use an address parser and keep the value separate from shell instructions.</p>
+<h2 id="section-6">6. Sandboxing and containment</h2>
+<p>I thought about what the ping feature would actually need from the rest of my computer. It needs to do a limited network check. It has no reason to read my documents or change the files in my Ghidra project.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>How I would apply it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Least privilege</td>
+<td>Give the worker only the permissions required for its job. Keep unrelated credentials out of its environment.</td>
+</tr>
+<tr>
+<td>Linux namespaces</td>
+<td>Limit the processes, mounts and network resources visible to the worker.</td>
+</tr>
+<tr>
+<td>Seccomp</td>
+<td>Restrict the system calls available to the worker. The filter alone cannot decide whether a submitted address is appropriate.</td>
+</tr>
+<tr>
+<td>Container configuration</td>
+<td>Review the host folders and devices shared with the container. A folder I mount inside it may still expose my files.</td>
+</tr>
+<tr>
+<td>Android app sandbox</td>
+<td>Separate apps through their system identities and review the permissions they have to share data.</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are design choices I studied. The setup screen doesn’t show the effective permissions of my container, so I can’t use it to claim that I tested an isolation policy.</p>
+<hr />
+<h2 id="section-7">7. Static analysis of a benign executable</h2>
+<p>I wrote a short C program with two messages so I’d know what to look for in the compiled file. I used Clang to build it on my Mac and compared the file information, SHA-256 fingerprint and printable strings with the source.</p>
+<p><a href="../evidence/report-4/source.png"><img style="max-width:100%;height:auto;display:block" alt="C source with two printf statements and a zero return value" src="../evidence/report-4/source.png" /></a></p>
+<p><a href="../evidence/report-4/format.png"><img style="max-width:100%;height:auto;display:block" alt="Mach-O 64-bit executable for arm64" src="../evidence/report-4/format.png" /></a></p>
+<p><a href="../evidence/report-4/fingerprint.png"><img style="max-width:100%;height:auto;display:block" alt="SHA-256 fingerprint of the compiled sample" src="../evidence/report-4/fingerprint.png" /></a></p>
+<p><a href="../evidence/report-4/strings.png"><img style="max-width:100%;height:auto;display:block" alt="Two readable strings in the compiled file" src="../evidence/report-4/strings.png" /></a></p>
+<p><strong>Figure 6.</strong> Four excerpts from the same terminal window. The file was a 64-bit ARM64 Mach-O executable. The digest identifies this build, which matters if I later recompile the same source and the bytes change.</p>
+<p>Both messages turned up in the file. The second says “This is a benign executable.” I wrote that sentence myself, so I knew exactly how little it proved. Anyone could put those words in a program. I still wanted to find where the program used them.</p>
+<h2 id="section-8">8. Ghidra reverse engineering</h2>
+<p><a href="../evidence/report-4/filter.png"><img style="max-width:100%;height:auto;display:block" alt="The project dialog filters for Ghidra project files" src="../evidence/report-4/filter.png" /></a></p>
+<p><a href="../evidence/report-4/files.png"><img style="max-width:100%;height:auto;display:block" alt="File list containing sample and sample.c" src="../evidence/report-4/files.png" /></a></p>
+<p><strong>Figures 7 and 8.</strong> The project dialog initially showed only Ghidra projects. With the file list visible, I could distinguish sample.c, the source file, from sample, the executable I wanted to inspect.</p>
+<hr />
+<h3>Finding the two messages</h3>
+<p><a href="../evidence/report-4/project.png"><img style="max-width:100%;height:auto;display:block" alt="The executable sample inside the report4 project" src="../evidence/report-4/project.png" /></a></p>
+<p><strong>Figure 9.</strong> The report4 project contains sample. I checked that name before comparing the decompiler output with the source.</p>
+<p><a href="../evidence/report-4/segments.png"><img style="max-width:100%;height:auto;display:block" alt="Mach-O segments in the Ghidra program tree" src="../evidence/report-4/segments.png" /></a></p>
+<p><a href="../evidence/report-4/entry.png"><img style="max-width:100%;height:auto;display:block" alt="Ghidra entry function showing two print calls followed by return zero" src="../evidence/report-4/entry.png" /></a></p>
+<p><strong>Figure 10.</strong> The program tree shows <code>__TEXT</code>, <code>__DATA_CONST</code> and <code>__LINKEDIT</code>. The decompiler labels the function entry and shows two calls to _printf followed by a return value of zero. Both strings appear in the same order as in my C program.</p>
+<p><a href="../evidence/report-4/imports.png"><img style="max-width:100%;height:auto;display:block" alt="Ghidra symbol tree showing the printf import from libSystem.B.dylib" src="../evidence/report-4/imports.png" /></a></p>
+<p><strong>Figure 11.</strong> The symbol tree places _printf under libSystem.B.dylib. This gives me a way to check the function name against the calls in Figure 10. The import by itself wouldn’t tell me which messages the program printed.</p>
+<hr />
+<h2 id="section-9">9. Defender analysis and CWE classifications</h2>
+<p>If I were reviewing this feature, I’d first ask whether it needs to call a shell at all. I’d prefer a library that accepts a parsed address. If a separate process is necessary, I’d keep the executable fixed and pass the validated value as a separate argument. I’d also review unexpected child processes and file changes under the service account.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>MITRE</th>
+<th>What I would check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OS command injection</td>
+<td><a href="https://cwe.mitre.org/data/definitions/78.html">CWE-78</a></td>
+<td>Can input change the operation the program performs?</td>
+</tr>
+<tr>
+<td>Incomplete denylist</td>
+<td><a href="https://cwe.mitre.org/data/definitions/184.html">CWE-184</a></td>
+<td>Does the application rely entirely on removing known patterns?</td>
+</tr>
+<tr>
+<td>Input validation</td>
+<td><a href="https://cwe.mitre.org/data/definitions/20.html">CWE-20</a></td>
+<td>Does the parser validate the full address and its range?</td>
+</tr>
+<tr>
+<td>Cross-site request forgery</td>
+<td><a href="https://cwe.mitre.org/data/definitions/352.html">CWE-352</a></td>
+<td>Does the server check the request token where required?</td>
+</tr>
+<tr>
+<td>Excess privileges</td>
+<td><a href="https://cwe.mitre.org/data/definitions/250.html">CWE-250</a></td>
+<td>Could the worker run with fewer permissions?</td>
+</tr>
+<tr>
+<td>Inadequate isolation</td>
+<td><a href="https://cwe.mitre.org/data/definitions/653.html">CWE-653</a></td>
+<td>Which unrelated resources can the worker reach?</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-10">10. Reflection</h2>
+<p>I could have stopped at the two lines from the strings output and correctly guessed what my sample printed. But I’d have had no way to tell whether the program actually referenced both messages. Seeing each one inside a separate print call was the part of the Ghidra exercise that answered that question for me.</p>
+<h2 id="section-11">11. Conclusion</h2>
+<p>The ping feature worked at all four settings. The code comparison explained why the same address still worked as the checks changed. In Ghidra, the two print calls matched what I wrote, down to the order of the messages.</p>
+<h2 id="section-12">12. Evidence and limitations</h2>
+<p>The eleven screenshots document baseline behavior and static analysis of a benign Mac sample. My contract proposed Windows PE analysis. The <a href="../evidence/extended.json">separate PE inspection</a> covered a Windows launcher, and the <a href="../evidence/lab-4.json">parser exercise</a> used synthetic data. Neither establishes instructor approval for substituting the Mac sample. An AI assistant helped verify the file details and prepare this report.</p>
+<h2 id="section-13">13. References</h2>
+<p><a href="https://portswigger.net/web-security/os-command-injection">PortSwigger</a> · <a href="https://github.com/digininja/DVWA">DVWA</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html">OWASP prevention guidance</a> · <a href="https://docs.kernel.org/userspace-api/seccomp_filter.html">Seccomp</a> · <a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">Namespaces</a> · <a href="https://source.android.com/docs/security/app-sandbox">Android sandbox</a> · <a href="https://github.com/NationalSecurityAgency/ghidra">Ghidra</a> · <a href="https://clang.llvm.org/">Clang</a></p></main>
 <footer><a href="../index.html#report-4">Back to writeup 4</a> <a href="../experiments.zip" download>Lab files (.zip)</a></footer></html>

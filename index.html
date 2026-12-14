@@ -85,18 +85,20 @@
     <article id="report-4">
       <span>Writeup 4</span>
       <div>
-        <h2><a href="writeups/project-4.html">Command handling &amp; file analysis</a></h2>
-        <p>For this writeup I looked at how a program reads a filename and what you can actually tell from the strings inside a file. One sample had a website address in it even though the file couldn’t run.</p>
+        <h2><a href="writeups/project-4.html">Command Injection, Sandboxing and Malware Analysis</a></h2>
+        <p>I compared four DVWA security levels and checked whether Ghidra could recover the two messages in a small C program I compiled on my Mac.</p>
         <nav class="links" aria-label="Writeup 4 materials">
           <a href="writeups/project-4.html">Read report</a>
           <a href="writeups/project-4.pdf">PDF</a>
+          <a href="writeups/project-4.html#section-4">DVWA</a>
+          <a href="writeups/project-4.html#section-8">Ghidra</a>
           <a href="experiments.html#triage">Try experiment</a>
           <a href="posts/triage.html">Blog post</a>
         </nav>
         <details>
           <summary>What the results show</summary>
           <p>The program accepted report.txt by itself. It rejected the input with a second action added to it. For the Windows file, the same 2 library names showed up in the strings and the import table.</p>
-          <p>Neither file was run. The results don’t include DVWA, PortSwigger or Ghidra exercises.</p>
+          <p>All four DVWA runs returned four replies. The screenshots show baseline behavior. The five PortSwigger completions are self-reported.</p>
           <div class="links"><a href="evidence/lab-4.json">Lab 4 results</a> <a href="evidence/extended.json">Extended results</a></div>
         </details>
       </div>
