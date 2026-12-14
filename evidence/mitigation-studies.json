@@ -1,0 +1,110 @@
+{
+  "record": [
+    {
+      "label": "ABCDEFG",
+      "characters": 7,
+      "bytes": 7,
+      "character_rule": true,
+      "byte_rule": true,
+      "field": "ABCDEFG.",
+      "marker": "GUARD!!!"
+    },
+    {
+      "label": "ABCDEFGH",
+      "characters": 8,
+      "bytes": 8,
+      "character_rule": true,
+      "byte_rule": true,
+      "field": "ABCDEFGH",
+      "marker": "GUARD!!!"
+    },
+    {
+      "label": "ABCDEFGHI",
+      "characters": 9,
+      "bytes": 9,
+      "character_rule": false,
+      "byte_rule": false,
+      "field": "........",
+      "marker": "GUARD!!!"
+    },
+    {
+      "label": "café123",
+      "characters": 7,
+      "bytes": 8,
+      "character_rule": true,
+      "byte_rule": true,
+      "field": "café123",
+      "marker": "GUARD!!!"
+    },
+    {
+      "label": "café1234",
+      "characters": 8,
+      "bytes": 9,
+      "character_rule": true,
+      "byte_rule": false,
+      "field": "........",
+      "marker": "GUARD!!!"
+    }
+  ],
+  "service": [
+    {
+      "case": "ordinary",
+      "offered": [
+        4,
+        4
+      ],
+      "shared": [
+        4,
+        4
+      ],
+      "reserved": [
+        4,
+        4
+      ]
+    },
+    {
+      "case": "legitimate burst",
+      "offered": [
+        12,
+        4
+      ],
+      "shared": [
+        12,
+        4
+      ],
+      "reserved": [
+        8,
+        4
+      ]
+    },
+    {
+      "case": "one busy customer",
+      "offered": [
+        20,
+        4
+      ],
+      "shared": [
+        16,
+        0
+      ],
+      "reserved": [
+        8,
+        4
+      ]
+    }
+  ],
+  "ratios": [
+    {
+      "query": 28,
+      "reply": 412,
+      "ratio": 14.71,
+      "flagged": true
+    },
+    {
+      "query": 56,
+      "reply": 440,
+      "ratio": 7.86,
+      "flagged": false
+    }
+  ]
+}

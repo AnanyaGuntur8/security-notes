@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Network Security and Integrated Capstone · Security Notes</title><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header><main class="report"><div class="meta">Lab report 5</div><h1>Network Security and Integrated Capstone</h1>
-<nav class="links"><a href="project-5.pdf">Open PDF</a><a href="#section-2">Packet captures</a><a href="#dns-flood">DNS comparison</a><a href="#section-3">TryHackMe</a><a href="../experiments.html#network">Try experiment</a><a href="../posts/network.html">Blog post</a></nav>
-<details><summary>Jump to a section</summary><a href="#section-1">1. Introduction</a><a href="#section-2">2. Network experiments</a><a href="#section-3">3. Integrated capstone · TryHackMe Simple CTF</a><a href="#section-4">4. Network defense research</a><a href="#section-5">5. Reflection and conclusion</a><a href="#section-6">References and evidence</a></details>
+<nav class="links"><a href="project-5.pdf">Open PDF</a><a href="#section-4">Mitigation study</a><a href="#section-2">Packet captures</a><a href="#dns-flood">DNS comparison</a><a href="#section-3">TryHackMe</a><a href="../experiments.html#network">Try experiment</a><a href="../posts/network.html">Blog post</a></nav>
+<details><summary>Jump to a section</summary><a href="#section-1">1. Introduction</a><a href="#section-2">2. Network experiments</a><a href="#section-3">3. Integrated capstone · TryHackMe Simple CTF</a><a href="#section-4">4. Expanded mitigation study · Network defense</a><a href="#section-5">5. Reflection and conclusion</a><a href="#section-6">References and evidence</a></details>
 <p><strong>Ananya Guntur</strong> · Rutgers University · Computer Security (01:198:419)</p>
 <p>Professor Paul Krzyzanowski · Honors Contract, Report 5</p>
 <h2 id="section-1">1. Introduction</h2>
@@ -87,15 +87,84 @@
 <h3>What the network could tell me</h3>
 <p>I thought back to the “200 OK” in Figure 3. A web server can return that same status for a page a person is allowed to see and one the application released by mistake. I’d need the application’s record of the user, requested resource and permission decision to tell the difference.</p>
 <hr />
-<h2 id="section-4">4. Network defense research</h2>
-<h3>Monitoring and availability</h3>
-<p>An intrusion detection system can alert on a traffic change. An inline prevention system can also block traffic, which makes false positives especially important. Before treating 26 packets per second as unusual, I’d compare it with normal traffic for that destination and time of day. I’d check service latency and dropped requests alongside the graph.</p>
-<p>For DNS, I’d restrict recursive service to intended clients, validate source addresses at network boundaries and coordinate filtering with the upstream provider if the link became saturated. A local firewall can discard a packet after it arrives, but it can’t give back the upstream bandwidth the packet already used.</p>
-<h3>TLS, VPNs and access decisions</h3>
-<p>TLS protects a connection between endpoints. An IPsec VPN can protect traffic across a network path. In either case the application still has to decide whether a particular user may open a particular record. That was the same ownership question I ran into in Report 2.</p>
-<h3>Segmentation and firewall policy</h3>
-<p>The <a href="../evidence/lab-5.json">separate local policy model</a> allowed a client to reach the web service and the web service to reach the database. It denied the client a direct database connection. I’d keep all three checks. A rule that blocks everything would pass the denial test and break the application.</p>
-<p>I’d also review which services need to listen beyond the local machine, require strong authentication for remote access and remove unnecessary privileges. This part of the report is a design review. I didn’t benchmark an IDS or IPS or collect separate VPN or NTP traces.</p>
+<h2 id="section-4">4. Expanded mitigation study · Network defense</h2>
+<h3>Would I block the traffic in Figure 10?</h3>
+<p>I wouldn’t start with a blocking rule. The graph stays near 25 to 26 packets per second for much of a short sample. If I set a limit at 25 just because it fits this graph, a busy second on a healthy resolver could trigger the same response. I’d first want to know how many replies the resolver was expecting.</p>
+<p>In Figure 8 I could pair a query and reply using their endpoints and transaction ID. The reply was 1.31 times the size of the query. Figure 9 shows repeated responses, but I don’t have the corresponding requests. I can describe that pattern without assigning an amplification factor or claiming anyone lost service.</p>
+<h3>One packet pair, two different decisions</h3>
+<p>I checked the threshold of 10 from my <a href="../evidence/lab-5.json">local model</a> against a <a href="../evidence/tcpdump.txt">separate synthetic pair</a>. The UDP payloads were 28 and 412 bytes. Adding a standard 20-byte IPv4 header and an 8-byte UDP header to both packets changed the decision.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Reply / query</th>
+<th>Ratio</th>
+<th>At least 10?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UDP payload</td>
+<td>412 / 28</td>
+<td>14.71</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>IPv4 packet</td>
+<td>440 / 56</td>
+<td>7.86</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>Those 28 extra bytes doubled the denominator. I’d document exactly which counters the alert uses and compare like with like. Neither row measures the flood in Figure 9.</p>
+<h3>How I’d evaluate an alert</h3>
+<p>I’d run two intrusion detection rules in alert-only mode on the same traffic. The first would flag unusually high reply volume for that resolver. The second would also require a sustained rise in replies without matching recent queries. I’d match on addresses, ports, DNS ID and question, and check that the sensor sees both directions. Asymmetric routing or a capture that began mid-exchange could make legitimate replies look unsolicited.</p>
+<p>I’d compare the rules over busy and quiet periods, including a known legitimate spike. For each rule I’d count confirmed incidents caught, incidents missed and false alerts per day, then compare lookup failures and 95th-percentile latency. I’d keep a rule in alert-only mode if it missed a known incident or flagged the legitimate spike for blocking.</p>
+<p><a href="https://www.rfc-editor.org/rfc/rfc5358.html">Restricting recursion</a> limits who can use a resolver. Source validation belongs near the sending network. If incoming traffic fills the receiving link, I’d involve the upstream provider. Dropping packets locally comes too late to recover that bandwidth.</p>
+<hr />
+<h3>Who gets served when capacity runs out?</h3>
+<p>I modeled a shared application with two authenticated customers, A and B. Each job costs one unit. The service can accept 16 jobs in one second and A’s jobs arrive first. I compared a shared limit with a fixed allowance of eight jobs each. Each pair below gives A’s count first.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>One-second case</th>
+<th>Offered</th>
+<th>Shared limit</th>
+<th>Reserved shares</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordinary use</td>
+<td>4, 4</td>
+<td>4, 4</td>
+<td>4, 4</td>
+</tr>
+<tr>
+<td>Legitimate burst</td>
+<td>12, 4</td>
+<td>12, 4</td>
+<td>8, 4</td>
+</tr>
+<tr>
+<td>One busy customer</td>
+<td>20, 4</td>
+<td>16, 0</td>
+<td>8, 4</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the last row the shared policy looks successful if I only count accepted jobs. It fills all 16 slots. B gets none. Reserving slots protects all four of B’s jobs, but the middle row shows the cost. A loses four legitimate jobs while four slots sit unused.</p>
+<p>For a service where both customers need predictable access, I’d start with guaranteed shares. I’d then test lending unused capacity from a short queue, keeping the total cap in place. Waiting for spare slots adds delay. I’d compare rejections per customer and tail latency against the fixed-share policy before switching. The model assumes known customers and equal costs. A DNS source address alone doesn’t identify a customer.</p>
+<p>The <a href="../labs/mitigation_studies.py">offline study</a> and <a href="../evidence/mitigation-studies.json">results</a> use invented job counts. I didn’t benchmark a live limiter, IDS or prevention system.</p>
+<p>If B’s four jobs arrived first in the last case, the same shared limit would admit all four and leave twelve slots for A. That dependence on arrival order explains why I’d track results for each customer separately.</p>
+<hr />
+<h3>What segmentation still leaves open</h3>
+<p>My <a href="../evidence/lab-5.json">policy model</a> allowed client-to-web traffic on port 443 and web-to-database traffic on 5432. It denied direct client access to 5432. I’d repeat all three checks after a firewall change. A blanket denial would pass the last check and break the application.</p>
+<p>The web service still has a permitted path to the database. If its identity has broad read privileges, the network rule alone can’t protect another customer’s record. I’d apply <a href="https://csrc.nist.gov/pubs/sp/800/207/final">zero trust</a> by verifying the service identity, restricting its database privileges and checking ownership on each request. TLS and a VPN protect traffic in transit. The application makes the ownership decision.</p>
+<p>I’d pilot the policy with one service and a test account. A read of its own record must succeed, a cross-account read must fail and a direct database connection must stay blocked. If the valid read failed, I’d restore the last working restricted policy. If either forbidden action succeeded, I’d halt rollout and review the access logs.</p>
+<p>The local model recorded a blocked cross-user request. To check where a real rejection happened, I’d match the request ID in the web service log with the database audit record. A denial at the application should leave no read of the other customer’s row. A timeout alone would tell me very little about whether the policy worked.</p>
 <h2 id="section-5">5. Reflection and conclusion</h2>
 <p>The line I kept coming back to was “8 packets captured.” I had expected that to mean four complete ping exchanges. It took reading the first and last rows together to see why it didn’t. The same habit helped with DNS. Before I divided two sizes, I had to show that the packets belonged together.</p>
 <h2 id="section-6">References and evidence</h2>

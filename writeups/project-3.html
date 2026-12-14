@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memory corruption and side channels · Security Notes</title><link rel="stylesheet" href="../style.css"><header><a class="brand" href="../index.html">CS 419</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../experiments.html">Experiments</a><a href="../index.html#files">Files</a></nav></header><main class="report"><div class="meta">Lab report 3</div><h1>Memory Corruption and Side-Channel Attacks</h1>
-<nav class="links"><a href="project-3.pdf">Open PDF</a><a href="#section-4">Results</a><a href="#section-6">CWE analysis</a><a href="../experiments.html#memory">Try experiment</a><a href="../posts/memory.html">Blog post</a></nav>
-<details><summary>Jump to a section</summary><a href="#section-1">1. Introduction</a><a href="#section-2">2. My pwn.college work</a><a href="#section-3">3. How the tests were set up</a><a href="#section-4">4. Technical analysis</a><a href="#section-5">5. Comparing defensive controls</a><a href="#section-6">6. Defender analysis and CWE classifications</a><a href="#section-7">7. Reflection and connection to class</a><a href="#section-8">8. Conclusion</a><a href="#section-9">9. Evidence and disclosure</a><a href="#section-10">10. References</a></details>
+<nav class="links"><a href="project-3.pdf">Open PDF</a><a href="#section-5">Mitigation study</a><a href="#section-4">Results</a><a href="#section-6">CWE analysis</a><a href="../experiments.html#memory">Try experiment</a><a href="../posts/memory.html">Blog post</a></nav>
+<details><summary>Jump to a section</summary><a href="#section-1">1. Introduction</a><a href="#section-2">2. My pwn.college work</a><a href="#section-3">3. How the tests were set up</a><a href="#section-4">4. Technical analysis</a><a href="#section-5">5. Expanded mitigation study · Memory safety</a><a href="#section-6">6. Defender analysis and CWE classifications</a><a href="#section-7">7. Reflection and connection to class</a><a href="#section-8">8. Conclusion</a><a href="#section-9">9. Evidence and disclosure</a><a href="#section-10">10. References</a></details>
 <p><strong>A Capture-the-Flag Security Analysis</strong></p>
 <p><strong>Ananya Guntur</strong> · Rutgers University · Computer Security (01:198:419)</p>
 <p>Professor Paul Krzyzanowski · Honors Contract, Report 3</p>
@@ -105,62 +105,104 @@
 <p>What stood out to me in Listing 1 of the Spectre paper was that the code already had a bounds check. A processor can predict the outcome of that check and start work before it knows whether the prediction was right. When it discards the work from a wrong prediction, a change in the cache can remain.</p>
 <p>The original Meltdown paper describes a different case. On affected processors, a faulting access could briefly make privileged data available to later instructions before the fault took effect. In both papers, the authors looked at what was still observable after the processor discarded the result.</p>
 <hr />
-<h2 id="section-5">5. Comparing defensive controls</h2>
-<p>GUARD!!! sounds like a stack canary, but the Python program never checked it before returning. It was there for me to read afterward. With a stack canary, the program compares the stored value with the expected one before the function returns. An overwrite that leaves the canary intact can go undetected.</p>
+<h2 id="section-5">5. Expanded mitigation study · Memory safety</h2>
+<h3>What would have protected the next field?</h3>
+<p>In my first test, the program finished normally even though GUARD!!! had become AAAAD!!!. That made me rethink what I should count as a passing test. If the next field held a customer’s account status, the program could keep running and make a decision using the wrong value.</p>
+<p>I treated the eight-byte field as part of a record and asked where each defense would intervene. The marker let me inspect the damage afterward. A compiler-generated stack guard has a different job.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
 <th>Control</th>
-<th>What it protects</th>
-<th>Remaining limitation</th>
+<th>When it helps</th>
+<th>What happens to the record?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Bounds checks</td>
-<td>Keep a write within its destination.</td>
-<td>The check must use the right capacity and units.</td>
+<td>Destination bounds check</td>
+<td>Before the write, compare the encoded size with the space available.</td>
+<td>A rejected update can leave the entire record intact.</td>
 </tr>
 <tr>
-<td>Stack canaries</td>
-<td>Detect some stack overwrites before a function returns.</td>
-<td>A write can alter other data without touching the canary.</td>
+<td>Stack canary</td>
+<td>A protected function checks its guard before returning.</td>
+<td>Two fields can sit next to each other inside the record without a guard between them.</td>
 </tr>
 <tr>
 <td>Address space layout randomization (ASLR)</td>
-<td>Makes memory locations less predictable.</td>
-<td>Address disclosure can weaken it. The buffer size stays the same.</td>
+<td>Varies where memory regions appear across runs.</td>
+<td>Moving the record leaves its two fields eight bytes apart.</td>
 </tr>
 <tr>
 <td>Data execution prevention (DEP/NX)</td>
-<td>Blocks execution from pages marked non-executable.</td>
-<td>Existing executable code can still be reused.</td>
+<td>Prevents instruction execution on pages marked non-executable.</td>
+<td>A writable data page still accepts writes.</td>
 </tr>
 <tr>
 <td>Control-flow integrity (CFI)</td>
-<td>Restricts selected indirect transfers to allowed targets.</td>
-<td>Coverage and the precision of the allowed targets vary.</td>
+<td>Checks certain transfers of control against permitted targets.</td>
+<td>A valid function can still act on a corrupted status field.</td>
 </tr>
 <tr>
-<td>Shadow stacks</td>
-<td>Preserve a protected copy of return addresses for comparison.</td>
-<td>Ordinary data fields remain outside that protection.</td>
-</tr>
-<tr>
-<td>Memory-safe languages</td>
-<td>Prevent many invalid accesses through safe interfaces.</td>
-<td>Unsafe code and native dependencies still need review.</td>
-</tr>
-<tr>
-<td>Processor and OS updates</td>
-<td>Address known hardware-specific exposure.</td>
-<td>Their applicability and performance cost vary by system.</td>
+<td>Shadow stack</td>
+<td>Checks return addresses against protected copies.</td>
+<td>The return address can be correct while the record is wrong.</td>
 </tr>
 </tbody>
 </table></div>
-<p>For this particular bug, I’d keep the length check and the three tests around the limit. Moving the array to a different address would still leave the marker eight bytes from the start. Marking the page non-executable would still allow a write. Neither change would have saved the word GUARD!!!.</p>
-<p>Timing needs a different kind of review. For example, when a cryptographic routine handles a secret, I’d want a reviewed implementation whose running time doesn’t depend on the secret. A check on input length alone can’t tell me that.</p>
-<p>The processor also matters. Kernel page-table isolation addresses the original Meltdown exposure on affected systems. With Spectre, the appropriate protection depends on which processor and which variant are involved.</p>
+<p>I’d fix the write first and keep the compiler protections enabled. <a href="https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html">GCC’s stack protector documentation</a> describes which functions receive guards. I’d check the release build, since the compiler can optimize a local array away. For <a href="https://clang.llvm.org/docs/ControlFlowIntegrity.html">Clang CFI</a>, I’d check which modules participate and test the application with its usual plugins before enforcing the policy.</p>
+<p>A guard failure can stop the process. For a service, that also interrupts work for other users. I’d treat a guard failure as an incident, preserve the build identifier and investigate the write. Restarting the service alone would leave the same defect in place.</p>
+<hr />
+<h3>Testing the fix with a name that just fits</h3>
+<p>The original seven-, eight- and nine-byte tests used a repeated letter. I tried a second version with a name containing é. In UTF-8 that one character takes two bytes. I compared a character-count decision with a byte-count decision, then used only the byte decision to update the record.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Characters / bytes</th>
+<th>Character check</th>
+<th>Byte check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ABCDEFG</td>
+<td>7 / 7</td>
+<td>Accept</td>
+<td>Accept</td>
+</tr>
+<tr>
+<td>ABCDEFGH</td>
+<td>8 / 8</td>
+<td>Accept</td>
+<td>Accept</td>
+</tr>
+<tr>
+<td>ABCDEFGHI</td>
+<td>9 / 9</td>
+<td>Reject</td>
+<td>Reject</td>
+</tr>
+<tr>
+<td>café123</td>
+<td>7 / 8</td>
+<td>Accept</td>
+<td>Accept</td>
+</tr>
+<tr>
+<td>café1234</td>
+<td>8 / 9</td>
+<td>Accept</td>
+<td>Reject</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last row is the one I’d keep as a regression test. A character limit would approve café1234. The byte check rejected it and left all sixteen bytes unchanged. The marker survived all five cases. I also checked that café123 fit, since a fix that rejects every accented name would pass the rejection test for the wrong reason.</p>
+<p>This field has a separate length. If the same eight bytes had to include a C string terminator, I’d reserve one byte for it. Both eight-byte examples would then be too long.</p>
+<h3>What I’d check before shipping</h3>
+<p>I’d put these cases in the native component’s test suite, compare the full record after each rejected update and run a separate build with <a href="https://clang.llvm.org/docs/AddressSanitizer.html">AddressSanitizer</a>. A write can stay inside one allocation and still cross a field boundary. That’s why I’d keep the record comparison even after a clean sanitizer run. Any changed neighbor or partial update would block release.</p>
+<p>Timing needs a separate test. The clean split in my synthetic data came from the numbers I chose. For a secret comparison I’d use a reviewed constant-time routine, then compare repeated, interleaved runs on equal-length inputs on each supported CPU. A repeatable difference would trigger review. One noisy run couldn’t rule out leakage. I’d also check <a href="https://docs.kernel.org/admin-guide/hw-vuln/spectre.html">processor-specific Spectre guidance</a> before assuming every host needs the same mitigation.</p>
+<p>The <a href="../labs/mitigation_studies.py">offline Python study</a> and <a href="../evidence/mitigation-studies.json">recorded results</a> cover the record model. I didn’t measure native compiler protections or hardware timing.</p>
 <hr />
 <h2 id="section-6">6. Defender analysis and CWE classifications</h2>
 <p>I’d classify the error modeled in the first test as an out-of-bounds write. Calling it a stack overflow would add a detail I can’t establish from a Python array. The rest of the table lists the questions I’d ask before applying a more specific or different classification.</p>
