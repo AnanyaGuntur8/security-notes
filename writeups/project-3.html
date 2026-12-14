@@ -14,7 +14,6 @@
 <p>The Python example used one sixteen-byte array. The first eight bytes held the input. The next eight spelled GUARD!!! so I could see if the copy went too far. Python had room for all twelve bytes in the array, which is why the copy could finish even though it crossed the boundary I cared about.</p>
 <p>The checked version started with a fresh array for each input. I compared the bytes on both sides of the boundary after each test. That let me tell the difference between a program that rejected an oversized input and one that kept as much of it as would fit.</p>
 <p>For the timing example, I compared two groups of five numbers with the cache behavior described in the Spectre and Meltdown papers. The numbers were chosen for the exercise. I didn’t measure my computer’s cache.</p>
-<p>An AI assistant ran the Python examples and helped me prepare this report.</p>
 <hr />
 <h2 id="section-4">4. Technical analysis</h2>
 <h3>4.1 Stack buffers and the eight-byte boundary</h3>
